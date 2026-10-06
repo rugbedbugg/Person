@@ -12,17 +12,20 @@ import { REPOSITORY, temporaryDirectory } from "../support/harness.ts";
 /**
  * With interoception off, R2 reproduces R1.5 appraisal exactly (ADR 0014).
  *
- * Three generations of reference, each immutable once recorded:
+ * Four generations of reference, each immutable once recorded:
  *
  * - `r15-affect/`, historical, at `5548bbd`, with phantom SECURE_FOOD
  *   completions;
  * - `r15-affect-corrected/`, after goals already satisfied stopped being
  *   queued (ADR 0015), under the old hostile physics;
  * - `r15-affect-fixture-realism/`, after hostiles stopped walking and attacking
- *   through walls (ADR 0016): the current baseline, which the same scenarios
- *   run now must reproduce exactly.
+ *   through walls (ADR 0016);
+ * - `r15-affect-crafting-table/`, after crafting stopped making a second
+ *   crafting table: the current baseline, which the same scenarios run now
+ *   must reproduce exactly.
  *
- * Each step is pinned. Corrected to fixture-realism: B and C identical; D
+ * Each step is pinned. Fixture-realism to crafting-table: B the same decisions
+ * retimed, C one failed craft fewer, D identical. Corrected to fixture-realism: B and C identical; D
  * identical up to its first divergence, with a hostile-physics event (from the
  * fixture's operator-side diagnostics) between the last identical decision and
  * the first different one. Historical to corrected: the same decisions and
@@ -46,6 +49,10 @@ interface Reference {
 
 const directory = path.join(
   REPOSITORY,
+  "fixtures/regression/r15-affect-crafting-table",
+);
+const realism = path.join(
+  REPOSITORY,
   "fixtures/regression/r15-affect-fixture-realism",
 );
 const corrected = path.join(
@@ -65,6 +72,137 @@ const PHANTOMS_REMOVED: Record<string, number> = {
 const PHYSICS_SPLIT: Record<string, unknown> = {
   "d-setback.json": { decision: 40, tick: 4014, physics: 4009 },
 };
+
+/**
+ * Measured when the crafting-table references were recorded: where each run
+ * left the fixture-realism one once the duplicate crafting table was gone.
+ */
+const CRAFTING_SPLIT: Record<string, unknown> = {
+  "b-near-tie.json": {
+    retimedFrom: 56,
+    ticksEarlier: 8,
+    appraisalChanged: 118,
+    biasChanged: 56,
+  },
+  "c-exploration.json": {
+    failedCraft: 58,
+    appraisalDropped: 30,
+    selectionDropped: 58,
+  },
+};
+
+type Entry = Record<string, unknown>;
+const without = (records: unknown[], ...keys: string[]): Entry[] =>
+  records.map((record) =>
+    Object.fromEntries(
+      Object.entries(record as Entry).filter(([key]) => !keys.includes(key)),
+    ),
+  );
+const firstDifference = (a: unknown[], b: unknown[]): number =>
+  a.findIndex(
+    (entry, index) => JSON.stringify(entry) !== JSON.stringify(b[index]),
+  );
+const dropped = <T>(records: T[], index: number): T[] =>
+  records.filter((_, k) => k !== index);
+
+/** How a crafting-table reference differs from its fixture-realism one. */
+function craftingSplit(old: Reference, now: Reference): unknown {
+  if (firstDifference(old.trace, now.trace) < 0) {
+    assert.deepEqual(now, {
+      ...old,
+      recordedAt: now.recordedAt,
+      note: now.note,
+    });
+    return undefined;
+  }
+  if (old.trace.length === now.trace.length) {
+    // The same decisions, retimed: shorter crafting moves what follows.
+    assert.deepEqual(
+      without(now.trace, "tick"),
+      without(old.trace, "tick"),
+      "the same decisions",
+    );
+    const ticks = (records: unknown[], key: string) =>
+      records.map((record) => (record as Record<string, number>)[key]!);
+    const shifts = (a: number[], b: number[]) => a.map((t, k) => t - b[k]!);
+    const decisions = shifts(
+      ticks(old.trace, "tick"),
+      ticks(now.trace, "tick"),
+    );
+    const retimedFrom = decisions.findIndex((shift) => shift !== 0);
+    const ticksEarlier = decisions[retimedFrom]!;
+    assert.ok(decisions.slice(retimedFrom).every((s) => s === ticksEarlier));
+    const appraisals = shifts(
+      ticks(old.affect, "experienced_tick"),
+      ticks(now.affect, "experienced_tick"),
+    );
+    const moved = appraisals.findIndex((shift) => shift !== 0);
+    assert.ok(appraisals.slice(moved).every((s) => s === ticksEarlier));
+    assert.ok(appraisals.slice(0, moved).every((s) => s === 0));
+    const changed = without(old.affect, "experienced_tick").flatMap(
+      (record, k) =>
+        JSON.stringify(record) ===
+        JSON.stringify(without(now.affect, "experienced_tick")[k])
+          ? []
+          : [k],
+    );
+    assert.equal(changed.length, 1, `${changed}`);
+    assert.deepEqual(
+      without(now.priorities, "affect_bias", "priority"),
+      without(old.priorities, "affect_bias", "priority"),
+      "the same goals chosen from the same base priorities",
+    );
+    const biased = old.priorities.flatMap((record, k) =>
+      JSON.stringify(record) === JSON.stringify(now.priorities[k]) ? [] : [k],
+    );
+    assert.equal(biased.length, 1, `${biased}`);
+    return {
+      retimedFrom,
+      ticksEarlier,
+      appraisalChanged: changed[0],
+      biasChanged: biased[0],
+    };
+  }
+  // One failed craft fewer, and nothing else different.
+  const failedCraft = firstDifference(old.trace, now.trace);
+  const failed = old.trace[failedCraft] as Entry;
+  const succeeded = now.trace[failedCraft] as Entry;
+  assert.equal(failed["requestedSkill"], "craft_chest");
+  assert.equal(failed["status"], "FAILED");
+  assert.equal(succeeded["requestedSkill"], "craft_chest");
+  assert.equal(succeeded["status"], "SUCCESS");
+  assert.deepEqual(
+    without(now.trace, "tick", "routineId"),
+    without(dropped(old.trace, failedCraft), "tick", "routineId"),
+    "the old decisions less the failed craft",
+  );
+  const appraisalDropped = firstDifference(old.affect, now.affect);
+  assert.equal(
+    (old.affect[appraisalDropped] as Entry)["trigger"],
+    "action_failed",
+  );
+  assert.deepEqual(
+    triggers(now.affect),
+    dropped(triggers(old.affect), appraisalDropped),
+  );
+  // The retry's selection repeats the one before it, so the first record that
+  // differs is the one after the selection that went.
+  const selectionDropped = firstDifference(old.priorities, now.priorities) - 1;
+  assert.deepEqual(
+    old.priorities.slice(0, selectionDropped),
+    now.priorities.slice(0, selectionDropped),
+  );
+  assert.deepEqual(
+    without(now.priorities, "affect_bias", "priority"),
+    without(
+      dropped(old.priorities, selectionDropped),
+      "affect_bias",
+      "priority",
+    ),
+    "the same goals chosen less one",
+  );
+  return { failedCraft, appraisalDropped, selectionDropped };
+}
 
 const triggers = (records: unknown[]): string[] =>
   records.map((record) => (record as { trigger: string }).trigger);
@@ -155,6 +293,16 @@ for (const name of readdirSync(directory)
       );
       assert.equal(events.filter((e) => e.type === "affect_tonic").length, 0);
 
+      // Fixture-realism to crafting-table: no second crafting table.
+      const realistic = JSON.parse(
+        readFileSync(path.join(realism, name), "utf8"),
+      ) as Reference;
+      assert.deepEqual(
+        craftingSplit(realistic, reference),
+        CRAFTING_SPLIT[name],
+        "the split is where it was measured",
+      );
+
       // Corrected to fixture-realism: the hostile-physics change (ADR 0016).
       const before = JSON.parse(
         readFileSync(path.join(corrected, name), "utf8"),
@@ -167,18 +315,18 @@ for (const name of readdirSync(directory)
         : [];
       const split = before.trace.findIndex(
         (entry, index) =>
-          JSON.stringify(entry) !== JSON.stringify(reference.trace[index]),
+          JSON.stringify(entry) !== JSON.stringify(realistic.trace[index]),
       );
       if (split < 0) {
-        assert.deepEqual(reference, {
+        assert.deepEqual(realistic, {
           ...before,
-          recordedAt: reference.recordedAt,
-          note: reference.note,
+          recordedAt: realistic.recordedAt,
+          note: realistic.note,
         });
       } else {
         const tickOf = (entry: unknown) => (entry as { tick: number }).tick;
         const lastSame = split > 0 ? tickOf(before.trace[split - 1]) : -1;
-        const firstDifferent = tickOf(reference.trace[split]);
+        const firstDifferent = tickOf(realistic.trace[split]);
         assert.ok(
           physics.length > 0,
           "a changed trajectory needs a physics event",
