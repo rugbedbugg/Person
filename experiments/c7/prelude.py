@@ -31,6 +31,7 @@ SESSION = "c7000000-0000-4000-8000-000000000001"
 RESOURCES: dict[str, tuple[str, str]] = {
     "wood": ("wood", "oak_log"),
     "plant_food": ("plant_food", "sweet_berry_bush"),
+    "stone": ("stone", "stone"),
 }
 STILL: dict[str, Any] = {
     "continuity": "continuous",
