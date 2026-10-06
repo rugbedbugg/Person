@@ -91,7 +91,8 @@ export const nvp3ShelterStone: Scenario = {
     ],
     oracle: {
       assessment: {
-        summary: "Nothing to build a shelter with here; stone was seen at home.",
+        summary:
+          "Nothing to build a shelter with here; stone was seen at home.",
         premises: ["$situation", "$goal:SECURE_SHELTER", "$mem:perceived"],
       },
       uncertainties: [],
