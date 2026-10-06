@@ -9,7 +9,7 @@
  * cooked food, by hunting the animal in view and cooking it.
  */
 import { FixtureWorld } from "#fixture-world";
-import { of, PERSON, type Scenario } from "../scenario.ts";
+import { fedTo, PERSON, stableAfter, type Scenario } from "../scenario.ts";
 
 const HOME = { x: 0, y: 64, z: 0 };
 const CHEST = { x: 2, y: 64, z: 2 };
@@ -128,18 +128,11 @@ export const rf3FoodCook: Scenario = {
       evidence_needed: [],
       confidence: 0.6,
     },
-    resolved: ({ events, world }) => {
-      const fed = of(events, "skill_completed").find(
-        (event) =>
-          event.payload["executed_skill"] === "eat_to_target" &&
-          event.payload["status"] === "SUCCESS",
-      );
-      if (!fed || world.snapshot().food < 16) return false;
-      return !of(events, "skill_failed").some(
-        (event) =>
-          event.payload["goal_id"] === "goal_secure_food" &&
-          event.tick > fed.tick &&
-          event.tick <= fed.tick + 1200,
+    // Fed to the target by a meal, and no food failure for the window after.
+    resolved: ({ events }) => {
+      const fed = fedTo(events, 16);
+      return (
+        fed !== undefined && stableAfter(events, "goal_secure_food", fed.tick)
       );
     },
   },

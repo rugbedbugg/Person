@@ -132,3 +132,35 @@ export async function run(
 
 export const of = (events: Event[], type: string): Event[] =>
   events.filter((event) => event.type === type);
+
+/**
+ * Fed to `target`: the first meal whose own evidence shows the food level
+ * reaching it. Judged at the meal, never at the episode's end, when hunger
+ * has had time to return.
+ */
+export function fedTo(events: Event[], target: number): Event | undefined {
+  return of(events, "skill_completed").find((event) => {
+    if (
+      event.payload["executed_skill"] !== "eat_to_target" ||
+      event.payload["status"] !== "SUCCESS"
+    )
+      return false;
+    const evidence = event.payload["completion_evidence"] as
+      { details?: Record<string, unknown> } | undefined;
+    return Number(evidence?.details?.["vitals_delta_food_after"]) >= target;
+  });
+}
+
+/** No failure of `goalId` in the stabilization window after `tick`. */
+export const stableAfter = (
+  events: Event[],
+  goalId: string,
+  tick: number,
+  window = 1200,
+): boolean =>
+  !of(events, "skill_failed").some(
+    (event) =>
+      event.payload["goal_id"] === goalId &&
+      event.tick > tick &&
+      event.tick <= tick + window,
+  );
