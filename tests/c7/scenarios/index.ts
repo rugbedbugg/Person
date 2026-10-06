@@ -2,6 +2,7 @@
 import type { Scenario } from "../scenario.ts";
 import { er1LavaWood } from "./er1-lava-wood.ts";
 import { nvp1Shelter } from "./nvp1-shelter.ts";
+import { nvp2StorageHome } from "./nvp2-storage-home.ts";
 import { rf1Food } from "./rf1-food.ts";
 import { rf2FoodHere } from "./rf2-food-here.ts";
 import { rf3FoodCook } from "./rf3-food-cook.ts";
@@ -11,5 +12,6 @@ export const SCENARIOS: Scenario[] = [
   rf2FoodHere,
   rf3FoodCook,
   nvp1Shelter,
+  nvp2StorageHome,
   er1LavaWood,
 ];
