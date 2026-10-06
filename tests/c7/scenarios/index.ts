@@ -1,7 +1,13 @@
 /** The C7 behavioural scenario catalogue (ADR 0024). Frozen at the manifest. */
 import type { Scenario } from "../scenario.ts";
+import { er1LavaWood } from "./er1-lava-wood.ts";
 import { nvp1Shelter } from "./nvp1-shelter.ts";
 import { rf1Food } from "./rf1-food.ts";
 import { rf2FoodHere } from "./rf2-food-here.ts";
 
-export const SCENARIOS: Scenario[] = [rf1Food, rf2FoodHere, nvp1Shelter];
+export const SCENARIOS: Scenario[] = [
+  rf1Food,
+  rf2FoodHere,
+  nvp1Shelter,
+  er1LavaWood,
+];

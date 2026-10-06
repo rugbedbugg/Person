@@ -7,7 +7,7 @@ journal record is written by Person's own handlers, through the same schemas,
 reducers and firewalls as ordinary cognition. Nothing is written into a store
 directly, and no evaluator-only fact is ever installed as knowledge.
 
-    uv run python experiments/c7/prelude.py <root> <person-id> home-and-away <away> <seen>
+    uv run python experiments/c7/prelude.py <root> <person-id> home-and-away <away> <seen> [<how>]
 
 The root it leaves is the scenario's frozen initial cognitive state.
 """
@@ -184,17 +184,26 @@ class Life:
         )
 
 
-def home_and_away(root: Path, person_id: str, away: float = 72.0, seen: str = "wood") -> None:
+def home_and_away(
+    root: Path,
+    person_id: str,
+    away: float = 72.0,
+    seen: str = "wood",
+    how: str = "return_home",
+) -> None:
     """Person was home, saw `seen` there, and walked `away` blocks ahead.
 
-    It learns home from its own successful return home (C8), perceives wood
-    while there, then walks ahead and settles at a new place.
+    It learns home from its own successful outcome there (C8): by default a
+    return home, or `build_basic_shelter` when it built its shelter there.
+    It perceives `seen` while there, then walks ahead and settles at a new
+    place.
     """
+    assert how in ("return_home", "build_basic_shelter"), how
     life = Life(root, person_id)
     life.hello()
     asked = life.observe()
     assert asked is not None, "Person acts at home"
-    life.outcome(asked, "return_home")
+    life.outcome(asked, how)
     life.observe()
     life.observe(seen=seen)
     life.observe(seen=seen)
