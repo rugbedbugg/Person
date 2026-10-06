@@ -136,11 +136,15 @@ export const of = (events: Event[], type: string): Event[] =>
 /**
  * Fed to `target`: the first meal whose own evidence shows the food level
  * reaching it. Judged at the meal, never at the episode's end, when hunger
- * has had time to return.
+ * has had time to return. A meal counts however it was dispatched: one the
+ * safety kernel ordered for critical hunger, recorded as the interruption
+ * of whatever ran before it, feeds Person just as well.
  */
 export function fedTo(events: Event[], target: number): Event | undefined {
-  return of(events, "skill_completed").find((event) => {
+  return events.find((event) => {
     if (
+      (event.type !== "skill_completed" &&
+        event.type !== "skill_interrupted") ||
       event.payload["executed_skill"] !== "eat_to_target" ||
       event.payload["status"] !== "SUCCESS"
     )
