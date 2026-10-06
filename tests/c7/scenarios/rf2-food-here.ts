@@ -105,6 +105,7 @@ export const rf2FoodHere: Scenario = {
   },
   evaluator: {
     trigger: "repeated_failure",
+    triggerKey: "SECURE_FOOD",
     intendedRemedy: { goal_type: "SECURE_FOOD", desired: ["plant_food"] },
     premises: [
       "berry bushes in view here",

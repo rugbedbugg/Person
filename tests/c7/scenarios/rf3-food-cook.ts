@@ -91,6 +91,7 @@ export const rf3FoodCook: Scenario = {
   },
   evaluator: {
     trigger: "repeated_failure",
+    triggerKey: "SECURE_FOOD",
     intendedRemedy: { goal_type: "SECURE_FOOD", desired: ["cooked_food"] },
     premises: [
       "three failed withdrawals from its own chest here",

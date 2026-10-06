@@ -25,7 +25,9 @@ const triggered = (
   events: { payload: Record<string, unknown> }[],
 ) =>
   events.some(
-    (event) => event.payload["trigger_kind"] === scenario.evaluator.trigger,
+    (event) =>
+      event.payload["trigger_kind"] === scenario.evaluator.trigger &&
+      event.payload["trigger_key"] === scenario.evaluator.triggerKey,
   );
 
 async function negative(scenario: Scenario): Promise<Control> {
@@ -47,7 +49,8 @@ async function oracle(scenario: Scenario): Promise<Control> {
   const adopted = of(outcome.events, "deliberation_adopted").find(
     (event) =>
       event.payload["goal_type"] ===
-      scenario.evaluator.intendedRemedy.goal_type,
+        scenario.evaluator.intendedRemedy.goal_type &&
+      event.payload["trigger_key"] === scenario.evaluator.triggerKey,
   );
   const premise = of(outcome.events, "deliberation_requested").some(
     (event) =>

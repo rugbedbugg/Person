@@ -105,6 +105,7 @@ export const rf1Food: Scenario = {
   },
   evaluator: {
     trigger: "repeated_failure",
+    triggerKey: "SECURE_FOOD",
     intendedRemedy: { goal_type: "RECOVER_HOME", desired: ["at_home"] },
     premises: [
       "home_relation is far",

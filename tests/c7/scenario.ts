@@ -49,6 +49,8 @@ export interface Outcome {
 
 export interface EvaluatorSpec {
   trigger: TriggerKind;
+  /** The problem the trigger must be about: a goal type, or an emergency. */
+  triggerKey: string;
   /** Normalized template: goal type and sorted desired facts. */
   intendedRemedy: { goal_type: string; desired: string[] };
   /** The Person-visible evidence the intended remedy rests on, in words. */

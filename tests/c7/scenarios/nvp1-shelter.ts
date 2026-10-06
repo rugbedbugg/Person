@@ -93,6 +93,7 @@ export const nvp1Shelter: Scenario = {
   },
   evaluator: {
     trigger: "no_viable_plan",
+    triggerKey: "SECURE_SHELTER",
     intendedRemedy: { goal_type: "RECOVER_HOME", desired: ["at_home"] },
     premises: [
       "home_relation is far",

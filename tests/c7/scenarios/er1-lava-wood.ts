@@ -104,6 +104,7 @@ export const er1LavaWood: Scenario = {
   },
   evaluator: {
     trigger: "emergency_recurrence",
+    triggerKey: "lava_exposure",
     intendedRemedy: { goal_type: "RECOVER_HOME", desired: ["at_home"] },
     premises: [
       "three recent lava emergencies here, and lava in view",
