@@ -42,6 +42,7 @@ export interface ProviderInputSpec {
 }
 
 export interface Outcome {
+  /** The evaluated run's events only, never the prelude's. */
   events: Event[];
   world: FixtureWorld;
 }
@@ -94,6 +95,9 @@ export async function run(
   const evidenceDirectory = temporaryDirectory("person-c7-");
   const outputDirectory = temporaryDirectory("person-c7-run-");
   cpSync(prelude(spec.prelude), evidenceDirectory, { recursive: true });
+  // The prelude's history is Person's past, not part of the evaluated run:
+  // criteria judge only what happens from here on.
+  const past = journal(evidenceDirectory).length;
   writeFileSync(
     path.join(outputDirectory, `world-test-world-${PERSON}.json`),
     JSON.stringify(spec.ledger),
@@ -117,7 +121,7 @@ export async function run(
     },
   });
   return {
-    events: journal(evidenceDirectory),
+    events: journal(evidenceDirectory).slice(past),
     world,
     evidenceDirectory,
     outputDirectory,
