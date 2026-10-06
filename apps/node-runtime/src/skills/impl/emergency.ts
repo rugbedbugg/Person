@@ -8,6 +8,7 @@ import {
 import { isBuildingMaterial } from "../materials.ts";
 import { travelTo } from "../navigate.ts";
 import {
+  atShelterEntrance,
   openShelterEntrance,
   sealShelterEntrance,
   shelterIsSealed,
@@ -265,8 +266,10 @@ export const returnHome: SkillImplementation = async (context) => {
   try {
     await travelTo(context, home, sealed ? 2 : 1);
   } catch (error) {
-    // A sealed shelter is a closed door, not an unreachable destination.
-    if (!sealed) throw error;
+    // A sealed shelter is a closed door, not an unreachable destination, but
+    // only to a Person standing at that door: from anywhere else the route
+    // itself failed, and that failure is the outcome.
+    if (!sealed || !atShelterEntrance(context, home)) throw error;
     const opened = await openShelterEntrance(context, home);
     if (!opened) throw error;
     await travelTo(context, home, 0);

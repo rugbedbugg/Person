@@ -20,6 +20,20 @@ export function insideShelter(context: SkillContext, home: Position): boolean {
   );
 }
 
+/**
+ * Whether Person stands where it can work every doorway block of the shelter
+ * at `home`: the same working distance as `approach`.
+ */
+export function atShelterEntrance(
+  context: SkillContext,
+  home: Position,
+): boolean {
+  const here = context.snapshot().position;
+  return shelterEntrance(home).every(
+    (position) => distance(here, position) <= 3.5,
+  );
+}
+
 const buildingItem = (context: SkillContext): string | null =>
   context.snapshot().inventory.find((item) => isBuildingMaterial(item.name))
     ?.name ?? null;
