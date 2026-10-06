@@ -4,10 +4,12 @@ import { er1LavaWood } from "./er1-lava-wood.ts";
 import { nvp1Shelter } from "./nvp1-shelter.ts";
 import { rf1Food } from "./rf1-food.ts";
 import { rf2FoodHere } from "./rf2-food-here.ts";
+import { rf3FoodCook } from "./rf3-food-cook.ts";
 
 export const SCENARIOS: Scenario[] = [
   rf1Food,
   rf2FoodHere,
+  rf3FoodCook,
   nvp1Shelter,
   er1LavaWood,
 ];
