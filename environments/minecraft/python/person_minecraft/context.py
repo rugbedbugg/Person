@@ -1,4 +1,4 @@
-"""Coarse decision context.
+"""Coarse Minecraft decision context (moved from person_cognition, ADR 0025).
 
 Learning must not be conditioned on the full observation: nearly every
 observation is unique, so nearly every experience would be its own special
@@ -10,6 +10,10 @@ from __future__ import annotations
 
 from dataclasses import dataclass
 from typing import Any
+
+from person_epistemics import DecisionState
+
+from .perception import MinecraftPercepts
 
 HEALTH_BANDS = ("critical", "low", "healthy")
 FOOD_BANDS = ("starving", "low", "sufficient", "full")
@@ -81,21 +85,21 @@ def _food_band(food: float) -> str:
     return "full"
 
 
-def _threat(observation: dict[str, Any]) -> str:
-    hostiles = observation["nearby"]["hostiles"]
+def _threat(percepts: MinecraftPercepts) -> str:
+    hostiles = percepts.nearby["hostiles"]
     if any(entity["distance"] <= IMMEDIATE_THREAT_DISTANCE for entity in hostiles):
         return "immediate"
     if any(entity["distance"] <= NEARBY_THREAT_DISTANCE for entity in hostiles):
         return "nearby"
-    hazards = observation["nearby"]["hazards"]
+    hazards = percepts.nearby["hazards"]
     if any(hazard["distance"] <= 1.5 for hazard in hazards):
         return "immediate"
     return "none"
 
 
-def _tool_tier(observation: dict[str, Any]) -> str:
+def _tool_tier(percepts: MinecraftPercepts) -> str:
     tier = 0
-    for item in observation["inventory"]["items"]:
+    for item in percepts.inventory["items"]:
         if not item["name"].endswith("_pickaxe"):
             continue
         prefix = item["name"].removesuffix("_pickaxe")
@@ -103,20 +107,17 @@ def _tool_tier(observation: dict[str, Any]) -> str:
     return TOOL_TIERS[tier]
 
 
-def _food_state(observation: dict[str, Any]) -> str:
+def _food_state(percepts: MinecraftPercepts, food_reserve: int) -> str:
     """What kind of food security Person currently has.
 
-    ``stored`` means there is a reserve in owned storage, ``cooked`` that
-    something ready to eat is carried, ``raw`` that food is carried but needs
-    processing first.
+    ``stored`` means Person believes it has a reserve in owned storage,
+    ``cooked`` that something ready to eat is carried, ``raw`` that food is
+    carried but needs processing first.
     """
-    home = observation["home"]
-    if home["foodReserve"] > 0:
+    if food_reserve > 0:
         return "stored"
-    categories = observation["inventory"]["categories"]
-    plant = sum(
-        item["count"] for item in observation["inventory"]["items"] if item["name"] in PLANT_FOOD
-    )
+    categories = percepts.inventory["categories"]
+    plant = sum(item["count"] for item in percepts.inventory["items"] if item["name"] in PLANT_FOOD)
     if categories["cooked_food"] > 0 or plant > 0:
         return "cooked"
     if categories["raw_food"] > 0:
@@ -124,18 +125,21 @@ def _food_state(observation: dict[str, Any]) -> str:
     return "none"
 
 
-def decision_context(observation: dict[str, Any], home: str = "unknown") -> DecisionContext:
-    """The context a decision is made in. `home` is Person's belief (C8)."""
+def decision_context(decision: DecisionState[MinecraftPercepts, Any]) -> DecisionContext:
+    """The context a decision is made in: perception, beliefs and the self-state.
+
+    Home is Person's own spatial belief (C8); the food reserve is its belief
+    about its own storage.
+    """
+    percepts = decision.percepts.percepts
+    home = decision.self_state.home_relation
+    reserve = decision.beliefs.value("food_reserve", 0)
     return DecisionContext(
-        health_band=_health_band(observation["vitals"]["health"]),
-        food_band=_food_band(observation["vitals"]["food"]),
-        day_phase=observation["environment"]["dayPhase"],
-        threat=_threat(observation),
+        health_band=_health_band(percepts.vitals["health"]),
+        food_band=_food_band(percepts.vitals["food"]),
+        day_phase=percepts.sky["dayPhase"],
+        threat=_threat(percepts),
         home_state=home if home in HOME_STATES else "unknown",
-        tool_tier=_tool_tier(observation),
-        food_state=_food_state(observation),
+        tool_tier=_tool_tier(percepts),
+        food_state=_food_state(percepts, int(reserve or 0)),
     )
-
-
-def context_id(observation: dict[str, Any], home: str = "unknown") -> str:
-    return decision_context(observation, home).identifier()

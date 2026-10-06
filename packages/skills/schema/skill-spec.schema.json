@@ -2,7 +2,7 @@
   "$schema": "https://json-schema.org/draft/2020-12/schema",
   "$id": "https://person.local/schemas/skill-spec.schema.json",
   "title": "SkillSpec",
-  "description": "The contract for one bounded cognitive action. The planner reads preconditions and expectedEffects; the Node runtime enforces parameters, permissions and costLimits.",
+  "description": "The generic contract for one bounded capability (ADR 0025). The planner reads preconditions and expectedEffects; the runtime enforces parameters, permissions and costLimits. What a category, a permission or a completion-evidence kind may be, and the bounds on cost limits, are the environment's: its skills/vocabulary.json, which the registry checks every spec against.",
   "type": "object",
   "additionalProperties": false,
   "required": [
@@ -31,15 +31,9 @@
       "minimum": 1
     },
     "category": {
-      "enum": [
-        "emergency",
-        "food",
-        "resources",
-        "crafting",
-        "shelter",
-        "storage",
-        "perception"
-      ]
+      "type": "string",
+      "pattern": "^[a-z][a-z0-9_]{0,63}$",
+      "description": "One of the environment's skill categories."
     },
     "summary": {
       "type": "string",
@@ -123,19 +117,9 @@
       "type": "array",
       "maxItems": 8,
       "items": {
-        "enum": [
-          "harvest_resource",
-          "mine_resource",
-          "build",
-          "hunt_passive_animal",
-          "place_owned_storage",
-          "deposit_owned_storage",
-          "withdraw_owned_storage",
-          "withdraw_existing_container",
-          "emergency_dig",
-          "craft",
-          "consume"
-        ]
+        "type": "string",
+        "pattern": "^[a-z][a-z0-9_]{0,63}$",
+        "description": "One of the environment's permissions."
       }
     },
     "costLimits": {
@@ -145,18 +129,15 @@
       "properties": {
         "maxTicks": {
           "type": "integer",
-          "minimum": 1,
-          "maximum": 72000
+          "minimum": 1
         },
         "maxDistance": {
           "type": "integer",
-          "minimum": 0,
-          "maximum": 256
+          "minimum": 0
         },
         "minHealth": {
           "type": "number",
-          "minimum": 0,
-          "maximum": 20
+          "minimum": 0
         }
       }
     },
@@ -168,19 +149,9 @@
       "minItems": 1,
       "maxItems": 8,
       "items": {
-        "enum": [
-          "inventory_delta",
-          "harvested_blocks",
-          "placed_blocks",
-          "crafted_items",
-          "smelted_items",
-          "position_reached",
-          "threat_clearance",
-          "vitals_delta",
-          "container_transfer",
-          "shelter_verified",
-          "elapsed_ticks"
-        ]
+        "type": "string",
+        "pattern": "^[a-z][a-z0-9_]{0,63}$",
+        "description": "One of the environment's completion-evidence kinds."
       }
     },
     "risk": {

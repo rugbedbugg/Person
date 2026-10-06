@@ -1,4 +1,8 @@
-"""Coarse context, homeostatic goals, and the interruption/resumption stack."""
+"""Minecraft's coarse context and homeostatic goals, and the core goal stack they feed.
+
+Each is computed from a DecisionState (ADR 0026); `snapshot_decision` builds
+one from a single observation, beliefs revised from its reports alone.
+"""
 
 from __future__ import annotations
 
@@ -8,11 +12,32 @@ from pathlib import Path
 from typing import Any
 
 import pytest
-from person_cognition import GoalStack, SurvivalGoalProvider, decision_context
-from person_cognition.context import context_id
-from person_planner import symbolic_state
+from person_cognition import GoalStack
+from person_minecraft.context import DecisionContext
+from person_minecraft.context import decision_context as context_of
+from person_minecraft.goals import SurvivalGoalProvider
+from person_minecraft.offline import facts_from_observation, snapshot_decision
 
 REPOSITORY = Path(__file__).resolve().parents[3]
+
+
+def decision_context(observation: dict[str, Any]) -> DecisionContext:
+    return context_of(snapshot_decision(observation))
+
+
+def context_id(observation: dict[str, Any]) -> str:
+    return decision_context(observation).identifier()
+
+
+def symbolic_state(observation: dict[str, Any]) -> dict[str, float]:
+    return facts_from_observation(observation)
+
+
+class Provider(SurvivalGoalProvider):
+    """Proposes from an observation, through the decision state it makes."""
+
+    def propose(self, observation: Any, state: dict[str, float], tick: int) -> Any:  # type: ignore[override]
+        return super().propose(snapshot_decision(observation), state, tick)
 
 
 @pytest.fixture
@@ -32,20 +57,22 @@ def test_context_serialisation_is_stable_and_greppable(observation: dict[str, An
 
 def test_equivalent_situations_share_a_context(observation: dict[str, Any]) -> None:
     nudged = deepcopy(observation)
-    nudged["vitals"]["health"] += 0.4
-    nudged["environment"]["timeOfDay"] += 200
-    nudged["environment"]["lightLevel"] = max(0, nudged["environment"]["lightLevel"] - 1)
-    nudged["inventory"]["items"].append({"name": "dirt", "count": 3})
+    nudged["payload"]["vitals"]["health"] += 0.4
+    nudged["payload"]["environment"]["timeOfDay"] += 200
+    nudged["payload"]["environment"]["lightLevel"] = max(
+        0, nudged["payload"]["environment"]["lightLevel"] - 1
+    )
+    nudged["payload"]["inventory"]["items"].append({"name": "dirt", "count": 3})
     assert context_id(nudged) == context_id(observation)
 
 
 def test_meaningful_differences_change_the_context(observation: dict[str, Any]) -> None:
     hurt = deepcopy(observation)
-    hurt["vitals"]["health"] = 4
+    hurt["payload"]["vitals"]["health"] = 4
     assert context_id(hurt) != context_id(observation)
 
     threatened = deepcopy(observation)
-    threatened["nearby"]["hostiles"] = [
+    threatened["payload"]["nearby"]["hostiles"] = [
         {
             "name": "zombie",
             "distance": 3.0,
@@ -62,7 +89,7 @@ def test_meaningful_differences_change_the_context(observation: dict[str, Any]) 
 
 
 def test_the_context_space_stays_small() -> None:
-    from person_cognition.context import (
+    from person_minecraft.context import (
         DAY_PHASES,
         FOOD_BANDS,
         FOOD_STATES,
@@ -87,11 +114,11 @@ def test_the_context_space_stays_small() -> None:
 
 
 def test_hunger_raises_the_priority_of_securing_food(observation: dict[str, Any]) -> None:
-    provider = SurvivalGoalProvider()
+    provider = Provider()
     fed = deepcopy(observation)
-    fed["vitals"]["food"] = 17
+    fed["payload"]["vitals"]["food"] = 17
     hungry = deepcopy(observation)
-    hungry["vitals"]["food"] = 3
+    hungry["payload"]["vitals"]["food"] = 3
 
     def priority_of(document: dict[str, Any]) -> float:
         goals = provider.propose(document, symbolic_state(document), 100)
@@ -103,7 +130,7 @@ def test_hunger_raises_the_priority_of_securing_food(observation: dict[str, Any]
 
 def test_a_threat_produces_the_highest_priority_goal(observation: dict[str, Any]) -> None:
     threatened = deepcopy(observation)
-    threatened["nearby"]["hostiles"] = [
+    threatened["payload"]["nearby"]["hostiles"] = [
         {
             "name": "zombie",
             "distance": 3.0,
@@ -115,17 +142,17 @@ def test_a_threat_produces_the_highest_priority_goal(observation: dict[str, Any]
             "protectedTarget": True,
         }
     ]
-    goals = SurvivalGoalProvider().propose(threatened, symbolic_state(threatened), 10)
+    goals = Provider().propose(threatened, symbolic_state(threatened), 10)
     assert goals[0].goal_type == "SURVIVE_IMMEDIATE"
     assert goals[0].source == "emergency"
 
 
 def test_goals_suspend_and_resume_around_an_emergency(observation: dict[str, Any]) -> None:
-    provider = SurvivalGoalProvider()
+    provider = Provider()
     stack = GoalStack()
 
     calm = deepcopy(observation)
-    calm["vitals"]["food"] = 19
+    calm["payload"]["vitals"]["food"] = 19
     state = symbolic_state(calm)
     active = stack.update(provider.propose(calm, state, 0), state, 0)
     assert active is not None
@@ -133,7 +160,7 @@ def test_goals_suspend_and_resume_around_an_emergency(observation: dict[str, Any
     assert active.goal_type in {"SECURE_SHELTER", "ESTABLISH_TOOLS", "ESTABLISH_STORAGE"}
 
     threatened = deepcopy(calm)
-    threatened["nearby"]["hostiles"] = [
+    threatened["payload"]["nearby"]["hostiles"] = [
         {
             "name": "zombie",
             "distance": 2.0,
@@ -158,16 +185,16 @@ def test_goals_suspend_and_resume_around_an_emergency(observation: dict[str, Any
 
 
 def test_a_satisfied_goal_completes_and_leaves_the_stack(observation: dict[str, Any]) -> None:
-    provider = SurvivalGoalProvider()
+    provider = Provider()
     stack = GoalStack()
     hungry = deepcopy(observation)
-    hungry["vitals"]["food"] = 5
+    hungry["payload"]["vitals"]["food"] = 5
     state = symbolic_state(hungry)
     stack.update(provider.propose(hungry, state, 0), state, 0)
     assert "goal_secure_food" in stack.entries
 
     fed = deepcopy(hungry)
-    fed["vitals"]["food"] = 20
+    fed["payload"]["vitals"]["food"] = 20
     fed_state = symbolic_state(fed)
     stack.update(provider.propose(fed, fed_state, 30), fed_state, 30)
     assert stack.entries["goal_secure_food"].status == "COMPLETE"
@@ -175,7 +202,7 @@ def test_a_satisfied_goal_completes_and_leaves_the_stack(observation: dict[str, 
 
 
 def test_a_blocked_goal_stops_being_selected(observation: dict[str, Any]) -> None:
-    provider = SurvivalGoalProvider()
+    provider = Provider()
     stack = GoalStack()
     state = symbolic_state(observation)
     active = stack.update(provider.propose(observation, state, 0), state, 0)
@@ -192,7 +219,7 @@ def test_blocking_a_goal_that_is_already_blocked_is_not_a_new_event(
     # A goal stays blocked until something reopens it. Blocking it again
     # changes nothing, so it must not be recorded, or appraised, as a fresh
     # thwarting: one blockage would otherwise count once per observation.
-    provider = SurvivalGoalProvider()
+    provider = Provider()
     stack = GoalStack()
     state = symbolic_state(observation)
     active = stack.update(provider.propose(observation, state, 0), state, 0)
@@ -213,7 +240,7 @@ def test_every_context_identifier_fits_the_protocol() -> None:
     # protocol refuses means the decision is never sent.
     import re
 
-    from person_cognition.context import (
+    from person_minecraft.context import (
         DAY_PHASES,
         FOOD_BANDS,
         FOOD_STATES,
@@ -253,11 +280,11 @@ def test_a_goal_proposed_already_satisfied_is_never_queued_or_completed(
     # Food 16 and 17 are below full, so SECURE_FOOD is proposed, and at or
     # above its completion level of 16. It used to be queued and completed
     # again at every observation: a phantom success, appraised each time.
-    provider = SurvivalGoalProvider()
+    provider = Provider()
     stack = GoalStack()
     for tick, food in enumerate([17, 16, 17, 16]):
         nearly = deepcopy(observation)
-        nearly["vitals"]["food"] = food
+        nearly["payload"]["vitals"]["food"] = food
         state = symbolic_state(nearly)
         proposals = provider.propose(nearly, state, tick)
         assert any(goal.goal_type == "SECURE_FOOD" for goal in proposals)
@@ -265,7 +292,7 @@ def test_a_goal_proposed_already_satisfied_is_never_queued_or_completed(
     assert [event for event in stack.history if event[1] == "goal_secure_food"] == []
 
     hungry = deepcopy(observation)
-    hungry["vitals"]["food"] = 12
+    hungry["payload"]["vitals"]["food"] = 12
     state = symbolic_state(hungry)
     stack.update(provider.propose(hungry, state, 10), state, 10)
     assert stack.entries["goal_secure_food"].status in {"QUEUED", "ACTIVE"}

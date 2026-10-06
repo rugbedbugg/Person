@@ -11,9 +11,12 @@ effects, and returns a verdict per fact. It never touches the evidence store,
 never scores a routine, and never reaches the runtime: the Node harness spawns
 it, reads the JSON it prints, and writes the result into a validation report.
 
-Both sides of the comparison come from :func:`person_planner.symbolic_state`
+Both sides of the comparison come from the Minecraft planning facts of a
+decision state built from that one observation (`offline.snapshot_decision`),
 and :func:`person_cognition.prediction.compare`, so a validation report and a
-live prediction error mean the same thing by construction.
+live prediction error mean the same thing by construction. Moved from
+`person_cognition.effects` (ADR 0025): reading a Minecraft observation is the
+Minecraft profile's.
 """
 
 from __future__ import annotations
@@ -22,23 +25,27 @@ import json
 from collections.abc import Mapping, Sequence
 from typing import Any, Literal
 
-from person_planner import symbolic_state
+from person_cognition.prediction import compare
+from person_skills import skill_registry
 
-from .prediction import compare
+from .facts import planning_facts
+from .offline import snapshot_decision
 
 Verdict = Literal["match", "mismatch", "not_observable", "inconclusive"]
 
-#: Facts an Observation cannot carry.
+#: Facts an Observation cannot carry (`factClasses.unobservable`).
 #:
-#: ``symbolic_state`` returns a constant zero for each of these, because they
+#: The planning facts are a constant zero for each of these, because they
 #: record that a transient action completed rather than anything about the
 #: world. A skill that promises one of them is not making a checkable claim, and
 #: reporting that as a failed prediction would be wrong.
 #: `at_home` and `sheltered` are Person's belief about where it is (C8), which
 #: an observation alone cannot establish.
-UNOBSERVABLE_FACTS: frozenset[str] = frozenset(
-    {"rested", "stored_surplus", "withdrawn", "looted", "at_home", "sheltered"}
-)
+UNOBSERVABLE_FACTS: frozenset[str] = skill_registry("minecraft").vocabulary.unobservable_facts
+
+
+def _facts(observation: Mapping[str, Any]) -> dict[str, float]:
+    return planning_facts(snapshot_decision(observation))
 
 
 def _verdict(fact: str, severity: str) -> Verdict:
@@ -57,7 +64,7 @@ def compare_observations(
     after: Mapping[str, Any] | None,
 ) -> dict[str, Any]:
     """One report section: expected against observed, fact by fact."""
-    state_before = symbolic_state(dict(before))
+    state_before = _facts(before)
     if after is None:
         # A skill that ran but could not be observed afterwards proves nothing
         # either way, and saying so is more useful than calling it a failure.
@@ -85,7 +92,7 @@ def compare_observations(
             "inconclusive": len(expected_effects),
         }
 
-    state_after = symbolic_state(dict(after))
+    state_after = _facts(after)
     errors, unexplained, worst = compare(expected_effects, state_before, state_after)
 
     facts: list[dict[str, Any]] = []

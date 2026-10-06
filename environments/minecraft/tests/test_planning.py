@@ -1,4 +1,4 @@
-"""The planner derives strategies from skill contracts, not from hard-coded recipes."""
+"""The generic planner derives Minecraft strategies from skill contracts, not recipes."""
 
 from __future__ import annotations
 
@@ -6,7 +6,8 @@ import json
 from pathlib import Path
 
 import pytest
-from person_planner import plan_for, relevant_skills, simulate, symbolic_state
+from person_minecraft.offline import facts_from_observation as symbolic_state
+from person_planner import plan_for, relevant_skills, simulate
 from person_planner.search import step_cost
 from person_skills import Condition, skill_registry
 

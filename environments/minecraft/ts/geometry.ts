@@ -1,4 +1,17 @@
-import type { Box, Position } from "./types.ts";
+/**
+ * Minecraft world geometry: block coordinates and axis-aligned boxes. Runtime
+ * and configuration only; no coordinate ever reaches cognition (ADR 0002).
+ */
+export interface Position {
+  x: number;
+  y: number;
+  z: number;
+}
+
+export interface Box {
+  min: Position;
+  max: Position;
+}
 
 export const contains = (box: Box, p: Position): boolean =>
   p.x >= box.min.x &&

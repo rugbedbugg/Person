@@ -1,11 +1,70 @@
-import { ConfigError, validateConfig } from "./load.ts";
-import type { PersonConfig } from "./types.ts";
+import { ConfigError } from "#config";
+import { validateMinecraftConfig, type MinecraftConfig } from "./config.ts";
+
+/**
+ * Compatibility only. Earlier configuration formats were Minecraft-only by
+ * construction, so reading them is the Minecraft profile's business: a
+ * Shroud V1 document, and a Person configVersion 2 document whose
+ * `runtime.trainingContext` folded environment, embodiment and difficulty
+ * into one value (ADR 0025). Nothing here is ever written back to a file.
+ */
 
 export interface MigrationResult {
-  config: PersonConfig;
-  fromVersion: "shroud-v1" | "person-v2";
+  config: MinecraftConfig;
+  fromVersion: "shroud-v1" | "person-v2" | "person-v3";
   notes: string[];
 }
+
+/** The difficulty a v2 `trainingContext` stood for. */
+const LEGACY_DIFFICULTY: Record<string, "peaceful" | "normal" | undefined> = {
+  minecraft_peaceful: "peaceful",
+  minecraft_normal: "normal",
+};
+
+/**
+ * Upgrades a configVersion 2 document to version 3, in memory. A version 3
+ * document, or anything that is not a version 2 document, is returned as it
+ * came, for the schema to judge.
+ */
+export function upgradeConfigDocument(document: unknown): {
+  document: unknown;
+  notes: string[];
+} {
+  if (!isRecord(document) || document["configVersion"] !== 2)
+    return { document, notes: [] };
+  const runtime = isRecord(document["runtime"]) ? document["runtime"] : {};
+  const { trainingContext, embodiment, ...rest } = runtime as Record<
+    string,
+    unknown
+  >;
+  const body = embodiment === "minecraft" ? "mineflayer" : embodiment;
+  const difficulty = LEGACY_DIFFICULTY[String(trainingContext)];
+  const notes = [
+    `configVersion 2 read as 3: runtime.trainingContext ${JSON.stringify(trainingContext)} became environment.kind "minecraft"` +
+      (body === "mineflayer" && difficulty
+        ? `, runtime.embodiment "mineflayer" and environment.difficulty "${difficulty}"`
+        : `, runtime.embodiment ${JSON.stringify(body)}`),
+  ];
+  if (trainingContext === "replay")
+    notes.push(
+      'trainingContext "replay" is not a configured context any more; replay is an experience context of records, never of a running body',
+    );
+  return {
+    document: {
+      ...document,
+      configVersion: 3,
+      environment: {
+        kind: "minecraft",
+        ...(body === "mineflayer" && difficulty ? { difficulty } : {}),
+      },
+      runtime: { ...rest, embodiment: body },
+    },
+    notes,
+  };
+}
+
+const isRecord = (value: unknown): value is Record<string, unknown> =>
+  typeof value === "object" && value !== null && !Array.isArray(value);
 
 export const LEGACY_CHECKPOINT_DIAGNOSTIC = [
   "Legacy Shroud V1 learning checkpoint detected.",
@@ -48,13 +107,11 @@ export function assertNotLegacyCheckpoint(document: unknown): void {
   if (isLegacyLearningCheckpoint(document)) throw new LegacyCheckpointError();
 }
 
-const isRecord = (value: unknown): value is Record<string, unknown> =>
-  typeof value === "object" && value !== null && !Array.isArray(value);
-
 /** True for a Shroud V1 config document. */
 export function isLegacyConfig(document: unknown): boolean {
   if (!isRecord(document)) return false;
-  if (document["configVersion"] === 2) return false;
+  if (document["configVersion"] === 2 || document["configVersion"] === 3)
+    return false;
   return (
     "exploration" in document &&
     "resourceAreas" in document &&
@@ -76,10 +133,11 @@ export function migrateConfig(
   if (!isLegacyConfig(document)) {
     if (!isRecord(document))
       throw new ConfigError("Configuration must be an object");
+    const upgraded = upgradeConfigDocument(document);
     return {
-      config: validateConfig(document, baseDirectory),
-      fromVersion: "person-v2",
-      notes: [],
+      config: validateMinecraftConfig(upgraded.document, baseDirectory),
+      fromVersion: document["configVersion"] === 2 ? "person-v2" : "person-v3",
+      notes: upgraded.notes,
     };
   }
   const legacy = document as Record<string, never>;
@@ -93,10 +151,8 @@ export function migrateConfig(
       .slice(0, 32) || "person";
   const difficultyMode =
     (legacy["difficultyMode"] as string | undefined) ?? "normal";
-  const trainingContext =
-    difficultyMode === "peaceful-training"
-      ? "minecraft_peaceful"
-      : "minecraft_normal";
+  const difficulty =
+    difficultyMode === "peaceful-training" ? "peaceful" : "normal";
 
   if (legacy["learningMode"] && legacy["learningMode"] !== "off")
     notes.push(
@@ -114,12 +170,12 @@ export function migrateConfig(
     );
 
   const migrated = {
-    configVersion: 2,
+    configVersion: 3,
     personId,
     worldId: (legacy["worldId"] as string | undefined) ?? "migrated-world",
+    environment: { kind: "minecraft", difficulty },
     runtime: {
-      embodiment: "minecraft",
-      trainingContext,
+      embodiment: "mineflayer",
       outputDirectory: legacy["outputDirectory"] as unknown as string,
     },
     learning: { mode: "off" },
@@ -159,8 +215,20 @@ export function migrateConfig(
     "permissions were defaulted: existing containers are withdraw-only and never deposited into",
   );
   return {
-    config: validateConfig(migrated, baseDirectory),
+    config: validateMinecraftConfig(migrated, baseDirectory),
     fromVersion: "shroud-v1",
     notes,
   };
 }
+
+/**
+ * The experience stream a pre-v20 journal record's `training_context` always
+ * meant: the same table as `person_persistence.legacy` (ADR 0025). Old
+ * records are read with it and never rewritten.
+ */
+export const LEGACY_EXPERIENCE_KEYS: Readonly<Record<string, string>> = {
+  fixture: "lived:minecraft/fixture",
+  minecraft_peaceful: "lived:minecraft/mineflayer/peaceful",
+  minecraft_normal: "lived:minecraft/mineflayer/normal",
+  replay: "replay:minecraft/unknown",
+};

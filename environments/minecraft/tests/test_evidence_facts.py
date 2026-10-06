@@ -14,7 +14,11 @@ from pathlib import Path
 from typing import Any
 
 import pytest
-from person_planner import EVIDENCE_FACTS, evidence_needed, evidence_percepts, symbolic_state
+from person_minecraft.facts import EVIDENCE_FACTS
+from person_minecraft.facts import evidence_percepts as percepts_of
+from person_minecraft.offline import facts_from_observation as symbolic_state
+from person_minecraft.perception import perceive
+from person_planner import evidence_needed
 from person_skills import Condition, skill_registry
 
 REPOSITORY = Path(__file__).resolve().parents[3]
@@ -27,10 +31,14 @@ def observation() -> dict[str, Any]:
     document: dict[str, Any] = json.loads(
         (REPOSITORY / "fixtures/protocol-corpus/valid/observation.json").read_text(encoding="utf-8")
     )
-    document["vitals"].update({"health": 20.0, "food": 20.0})
-    document["nearby"]["resources"] = []
-    document["nearby"]["passiveAnimals"] = []
+    document["payload"]["vitals"].update({"health": 20.0, "food": 20.0})
+    document["payload"]["nearby"]["resources"] = []
+    document["payload"]["nearby"]["passiveAnimals"] = []
     return document
+
+
+def evidence_percepts(observation: dict[str, Any]) -> dict[str, list[dict[str, Any]]]:
+    return percepts_of(perceive(observation).percepts)
 
 
 def percept(detail: str, bearing: str = "ahead", **fields: Any) -> dict[str, Any]:
@@ -60,20 +68,20 @@ def animal(detail: str, bearing: str = "ahead", *, protected: bool = False) -> d
 
 
 def test_a_recognised_tree_is_evidence_of_wood(observation: dict[str, Any]) -> None:
-    observation["nearby"]["resources"] = [wood("central")]
+    observation["payload"]["nearby"]["resources"] = [wood("central")]
     assert symbolic_state(observation)["reachable_wood"] == 1
 
 
 def test_something_wood_coloured_in_the_periphery_is_not(observation: dict[str, Any]) -> None:
-    observation["nearby"]["resources"] = [wood("peripheral", "left")]
+    observation["payload"]["nearby"]["resources"] = [wood("peripheral", "left")]
     assert symbolic_state(observation)["reachable_wood"] == 0
 
 
 def test_an_animal_shape_in_the_periphery_is_not_a_cow(observation: dict[str, Any]) -> None:
-    observation["nearby"]["passiveAnimals"] = [animal("peripheral", "right")]
+    observation["payload"]["nearby"]["passiveAnimals"] = [animal("peripheral", "right")]
     assert symbolic_state(observation)["reachable_animal"] == 0
 
-    observation["nearby"]["passiveAnimals"] = [animal("central")]
+    observation["payload"]["nearby"]["passiveAnimals"] = [animal("central")]
     assert symbolic_state(observation)["reachable_animal"] == 1
 
 
@@ -82,13 +90,15 @@ def test_movement_in_the_periphery_is_still_enough_to_be_wary(
 ) -> None:
     # Recognition gates acting on a thing, not noticing a threat. Something
     # hostile at the edge of vision still makes Person unsafe.
-    observation["nearby"]["hostiles"] = [percept("peripheral", "behind_left") | {"distance": 5.0}]
+    observation["payload"]["nearby"]["hostiles"] = [
+        percept("peripheral", "behind_left") | {"distance": 5.0}
+    ]
     assert symbolic_state(observation)["safe"] == 0
 
 
 def test_peripheral_percepts_remain_available_as_leads(observation: dict[str, Any]) -> None:
-    observation["nearby"]["resources"] = [wood("peripheral", "left")]
-    observation["nearby"]["passiveAnimals"] = [animal("peripheral", "right")]
+    observation["payload"]["nearby"]["resources"] = [wood("peripheral", "left")]
+    observation["payload"]["nearby"]["passiveAnimals"] = [animal("peripheral", "right")]
 
     leads = evidence_percepts(observation)
     assert [item["bearing"] for item in leads["reachable_wood"]] == ["left"]
@@ -100,7 +110,7 @@ def test_whose_an_animal_is_decides_only_once_it_is_recognised(
 ) -> None:
     # A shape in the periphery could be anyone's; it is worth turning towards.
     # Once recognised as someone's, it is neither evidence nor a lead.
-    observation["nearby"]["passiveAnimals"] = [
+    observation["payload"]["nearby"]["passiveAnimals"] = [
         animal("peripheral", "left"),
         animal("central", protected=True),
     ]
@@ -119,14 +129,14 @@ def test_a_plan_blocked_only_by_what_is_out_of_view_names_the_missing_evidence(
 
 
 def test_no_evidence_is_needed_when_a_plan_already_exists(observation: dict[str, Any]) -> None:
-    observation["nearby"]["resources"] = [wood("central")]
+    observation["payload"]["nearby"]["resources"] = [wood("central")]
     assert evidence_needed(symbolic_state(observation), SHELTER) == ()
 
 
 def test_evidence_that_could_not_help_is_not_sought(observation: dict[str, Any]) -> None:
     # Seeing a tree Person may not cut would not make a shelter possible, so
     # it is not worth looking for.
-    observation["permissions"]["harvest"] = False
+    observation["payload"]["permissions"]["harvest"] = False
     assert evidence_needed(symbolic_state(observation), SHELTER) == ()
 
 
@@ -145,3 +155,7 @@ def test_evidence_facts_are_established_only_by_perception() -> None:
     for spec in skill_registry():
         produced = {effect.fact for effect in spec.expected_effects}
         assert produced.isdisjoint(EVIDENCE_FACTS), f"{spec.id} claims to produce evidence"
+
+
+def test_the_environment_vocabulary_names_the_same_evidence_facts() -> None:
+    assert skill_registry().vocabulary.evidence_facts == EVIDENCE_FACTS

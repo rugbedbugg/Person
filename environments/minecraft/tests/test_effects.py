@@ -14,9 +14,9 @@ from pathlib import Path
 from typing import Any
 
 import pytest
-from person_cognition import effects
 from person_cognition.__main__ import main
-from person_planner import symbolic_state
+from person_minecraft import effects
+from person_minecraft.offline import facts_from_observation as symbolic_state
 
 REPOSITORY = Path(__file__).resolve().parents[3]
 
@@ -30,9 +30,9 @@ def observation() -> dict[str, Any]:
 
 def test_an_effect_the_world_confirms_is_a_match(observation: dict[str, Any]) -> None:
     before = deepcopy(observation)
-    before["home"]["shelterState"] = "partial"
+    before["payload"]["home"]["shelterState"] = "partial"
     after = deepcopy(observation)
-    after["home"]["shelterState"] = "complete"
+    after["payload"]["home"]["shelterState"] = "complete"
 
     result = effects.compare_observations(
         [{"fact": "shelter_complete", "op": "=", "value": 1}], before, after
@@ -50,9 +50,9 @@ def test_an_effect_the_world_confirms_is_a_match(observation: dict[str, Any]) ->
 
 def test_an_effect_the_world_denies_is_a_mismatch(observation: dict[str, Any]) -> None:
     before = deepcopy(observation)
-    before["home"]["shelterState"] = "partial"
+    before["payload"]["home"]["shelterState"] = "partial"
     after = deepcopy(observation)
-    after["home"]["shelterState"] = "breached"
+    after["payload"]["home"]["shelterState"] = "breached"
 
     result = effects.compare_observations(
         [{"fact": "shelter_complete", "op": "=", "value": 1}], before, after

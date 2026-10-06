@@ -1,5 +1,5 @@
-import { ConfigError } from "./load.ts";
-import type { PersonConfig } from "./types.ts";
+import { ConfigError } from "#config";
+import type { MinecraftConfig } from "./config.ts";
 
 /**
  * Connection details supplied on the command line.
@@ -41,13 +41,13 @@ export function parseHost(value: string): string {
  * stale one behind either.
  */
 export function withConnectionOverride(
-  config: PersonConfig,
+  config: MinecraftConfig,
   override: ConnectionOverride,
-): PersonConfig {
+): MinecraftConfig {
   if (override.host === undefined && override.port === undefined) return config;
-  if (config.runtime.embodiment !== "minecraft")
+  if (config.runtime.embodiment !== "mineflayer")
     throw new ConfigError(
-      `--host and --port only mean something when runtime.embodiment is "minecraft"; this configuration uses "${config.runtime.embodiment}"`,
+      `--host and --port only mean something when runtime.embodiment is "mineflayer"; this configuration uses "${config.runtime.embodiment}"`,
     );
   if (!config.server)
     throw new ConfigError(
@@ -65,10 +65,10 @@ export function withConnectionOverride(
 
 /** How the connection was arrived at, for reporting before Person joins. */
 export function describeConnection(
-  config: PersonConfig,
+  config: MinecraftConfig,
   override: ConnectionOverride,
 ): string {
-  if (config.runtime.embodiment !== "minecraft")
+  if (config.runtime.embodiment !== "mineflayer")
     return `the ${config.runtime.embodiment} world (no server is contacted)`;
   if (!config.server) return "no server configured";
   const source =
