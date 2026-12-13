@@ -31,12 +31,28 @@ from copy import deepcopy
 from pathlib import Path
 from typing import Any
 
-from person_cognition.affect import Affect, bias_swings
-from person_cognition.goals import Goal, SurvivalGoalProvider, homeostasis
-from person_cognition.memory import encoding as remembering
+from person_cognition.affect import bias_swings
+from person_cognition.goals import Goal
 from person_cognition.projects import PROJECT_PRIORITY, ProjectBook, ProjectManager
 from person_cognition.spatial import Spatial, SpatialMap
-from person_planner import symbolic_state
+from person_minecraft import memory as minecraft_memory
+from person_minecraft.goals import SurvivalGoalProvider, goal_character
+from person_minecraft.goals import homeostasis as drives_of
+from person_minecraft.offline import facts_from_observation, percepts_of, snapshot_decision
+from person_minecraft.projects import TEMPLATES
+
+
+def symbolic_state(observation: dict[str, Any], *, home: str = "unknown") -> dict[str, float]:
+    return facts_from_observation(observation, home=home)
+
+
+def homeostasis(observation: dict[str, Any], state: dict[str, float]) -> Any:
+    return drives_of(snapshot_decision(observation), state)
+
+
+def propose(observation: dict[str, Any], state: dict[str, float], tick: int, home: str) -> Any:
+    return SurvivalGoalProvider().propose(snapshot_decision(observation, home=home), state, tick)
+
 
 SEPARATION = (10.0, 20.0)
 #: What the witness says about home. `home_place` is the loop's own label.
@@ -52,7 +68,7 @@ OPPORTUNITIES = {
 def character(goal: Goal) -> str:
     if goal.source == "emergency":
         return "fixed"
-    return Affect.character(frozenset(condition.fact for condition in goal.completion_condition))
+    return goal_character(frozenset(condition.fact for condition in goal.completion_condition))
 
 
 def describe(goal: Goal) -> dict[str, Any]:
@@ -67,10 +83,12 @@ def describe(goal: Goal) -> dict[str, Any]:
 def initial(observation: dict[str, Any]) -> tuple[list[Goal], dict[str, float]]:
     """The candidates Person's first decision is made from, before any bias."""
     spatial = Spatial(SpatialMap())
-    spatial.feel(observation["selfMotion"], frozenset(remembering.noticed(observation)))
+    spatial.feel(
+        observation["selfMotion"], frozenset(minecraft_memory.noticed(percepts_of(observation)))
+    )
     home, _ = spatial.home_relation()
     state = symbolic_state(observation, home=home)
-    proposals = SurvivalGoalProvider().propose(observation, state, observation["tick"], home=home)
+    proposals = propose(observation, state, observation["tick"], home)
     return [goal for goal in proposals if not goal.satisfied_by(state)], state
 
 
@@ -102,17 +120,17 @@ def witness(observation: dict[str, Any]) -> tuple[dict[str, Any], list[str]]:
     """The declared post-adoption state: only adoption's preconditions set."""
     changed = deepcopy(observation)
     set_: list[str] = []
-    if changed["home"]["shelterState"] != "complete":
-        changed["home"]["shelterState"] = "complete"
+    if changed["payload"]["home"]["shelterState"] != "complete":
+        changed["payload"]["home"]["shelterState"] = "complete"
         set_.append("home.shelterState = complete")
-    if changed["environment"]["dayPhase"] in {"dusk", "night"}:
-        changed["environment"]["dayPhase"] = "day"
+    if changed["payload"]["environment"]["dayPhase"] in {"dusk", "night"}:
+        changed["payload"]["environment"]["dayPhase"] = "day"
         set_.append("environment.dayPhase = day")
     state = symbolic_state(changed, home=WITNESS_HOME)
     calm = {drive.name: drive.urgency for drive in homeostasis(changed, state)}
     if any(calm.get(name, 0.0) > 0.3 for name in ("health", "food", "safety")):
-        changed["vitals"]["health"] = 20
-        changed["vitals"]["food"] = 20
+        changed["payload"]["vitals"]["health"] = 20
+        changed["payload"]["vitals"]["food"] = 20
         set_.append("vitals.health = 20, vitals.food = 20 (calm)")
     set_.append(f"home relation = {WITNESS_HOME}, home place known")
     return changed, set_
@@ -123,7 +141,7 @@ def check_b(observation: dict[str, Any]) -> dict[str, Any]:
     changed, set_ = witness(observation)
     state = symbolic_state(changed, home=WITNESS_HOME)
     tick = changed["tick"]
-    manager = ProjectManager(ProjectBook())
+    manager = ProjectManager(ProjectBook(), TEMPLATES)
     adopted = manager.consider(
         state=state,
         drives=homeostasis(changed, state),
@@ -136,7 +154,7 @@ def check_b(observation: dict[str, Any]) -> dict[str, Any]:
         return {**record, "result": "FAIL", "why": "the home project is not adopted"}
     manager.book.load_json({"projects": [adopted[0][1]["project"]]})
     project_goal = manager.goal(state, tick)
-    proposals = SurvivalGoalProvider().propose(changed, state, tick, home=WITNESS_HOME)
+    proposals = propose(changed, state, tick, WITNESS_HOME)
     goals = [goal for goal in [*proposals, project_goal] if goal and not goal.satisfied_by(state)]
     record["candidates"] = [describe(goal) for goal in ranked(goals)]
     tools = next((goal for goal in goals if goal.goal_type == "ESTABLISH_TOOLS"), None)
@@ -185,11 +203,11 @@ def check_b(observation: dict[str, Any]) -> dict[str, Any]:
 
 
 def opportunities(observation: dict[str, Any]) -> list[str]:
-    nearby, home = observation["nearby"], observation["home"]
+    nearby, home = observation["payload"]["nearby"], observation["payload"]["home"]
     found = []
     if any(item.get("kind") == "plant_food" for item in nearby["resources"]):
         found.append("forage")
-    if nearby["passiveAnimals"] and observation["permissions"].get("huntPassive"):
+    if nearby["passiveAnimals"] and observation["payload"]["permissions"].get("huntPassive"):
         found.append("hunt")
     if home.get("foodReserve", 0) > 0:
         found.append("stored")
