@@ -134,7 +134,7 @@ def test_difficulty_belongs_to_the_mineflayer_body_only() -> None:
 
 
 def test_a_version_2_configuration_is_still_read_never_rewritten() -> None:
-    legacy = REPOSITORY / "docs/evidence/dedicated-server/2026-09-29/person-dedicated.toml"
+    legacy = REPOSITORY / "examples/person-v2-legacy.toml"
     before = legacy.read_bytes()
     settings = load_cognition_settings(legacy)
     assert settings.environment_kind is None, "version 2 did not separate the environment"

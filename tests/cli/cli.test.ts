@@ -103,10 +103,7 @@ test("a legacy configuration must be migrated deliberately", () => {
 });
 
 test("a version 2 configuration is read as version 3 and never rewritten", () => {
-  const legacy = path.join(
-    REPOSITORY,
-    "docs/evidence/dedicated-server/2026-09-29/person-dedicated.toml",
-  );
+  const legacy = path.join(REPOSITORY, "examples/person-v2-legacy.toml");
   const before = readFileSync(legacy, "utf8");
   const read = validateCommand(legacy, false);
   assert.equal(read.code, 0, read.output);
