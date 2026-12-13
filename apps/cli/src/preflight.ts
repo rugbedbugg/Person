@@ -234,24 +234,6 @@ export async function preflight(
         ? "nothing uncommitted"
         : `uncommitted: ${dirty.split("\n").length} path(s)`,
     );
-  for (const [adr, file] of [
-    ["0017", "0017-identity-continuity-and-lifetime.md"],
-    ["0018", "0018-first-ada-readiness-and-canonical-history.md"],
-  ] as const) {
-    const text = attempt("software", `ADR ${adr} accepted`, () =>
-      readFileSync(
-        path.join(options.repository, "docs/decisions", file),
-        "utf8",
-      ),
-    );
-    if (text !== null)
-      check(
-        "software",
-        `ADR ${adr} accepted`,
-        /^\*\*Status:\*\* Accepted/m.test(text),
-        /^\*\*Status:\*\* (.*)$/m.exec(text)?.[1] ?? "no status line",
-      );
-  }
 
   // ----------------------------------------------------------- configuration
   const configText = attempt("configuration", "readable", () =>

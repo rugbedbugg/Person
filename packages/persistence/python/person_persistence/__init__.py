@@ -10,12 +10,9 @@ from .demonstrations import (
 from .events import (
     EVENT_SCHEMA_VERSION,
     EVENT_TYPES,
-    EVIDENCE_SCHEMA_VERSION,
     SUPPORTED_EVIDENCE_SCHEMAS,
     CanonicalEvent,
     EventRecordError,
-    EvidenceError,
-    EvidenceEvent,
     new_event,
 )
 from .identity import (
@@ -31,10 +28,10 @@ from .identity import (
     is_validation,
     lock_holder,
 )
-from .journal import EventJournal, EvidenceJournal, JournalCorruption
+from .journal import EventJournal, JournalCorruption
 from .legacy import LEGACY_TRAINING_CONTEXTS, legacy_experience
 from .snapshot import SnapshotError, SnapshotStore
-from .store import EventReducer, EventStore, EvidenceReducer, EvidenceStore, RestoreReport
+from .store import EventReducer, EventStore, RestoreReport
 
 __all__ = [
     "EVENT_SCHEMA_VERSION",
@@ -46,7 +43,6 @@ __all__ = [
     "EventStore",
     "legacy_experience",
     "EVENT_TYPES",
-    "EVIDENCE_SCHEMA_VERSION",
     "ContinuityRecord",
     "Founding",
     "IdentityError",
@@ -61,11 +57,6 @@ __all__ = [
     "SUPPORTED_EVIDENCE_SCHEMAS",
     "DemonstrationError",
     "DemonstrationManifest",
-    "EvidenceError",
-    "EvidenceEvent",
-    "EvidenceJournal",
-    "EvidenceReducer",
-    "EvidenceStore",
     "JournalCorruption",
     "RestoreReport",
     "SnapshotError",

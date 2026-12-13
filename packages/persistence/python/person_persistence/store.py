@@ -199,8 +199,3 @@ class EventStore:
     @property
     def policy_revision(self) -> int:
         return self._policy_revision
-
-
-#: Compatibility names (ADR 0027).
-EvidenceStore = EventStore
-EvidenceReducer = EventReducer

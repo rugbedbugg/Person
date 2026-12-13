@@ -248,8 +248,8 @@ CORE_OWNED_WORDS = {
     "shelter",  # the place reason for the home Person built (spatial)
 }
 
-#: Known leaks of the same kind, each recorded in docs/CURRENT_STATE.md. This
-#: list may only shrink: a test below fails if an entry stops being needed.
+#: Known vocabulary leaks. This list may only shrink: a test below fails if an
+#: entry stops being needed.
 KNOWN_VOCABULARY_LEAKS = {
     # C9: interoception's body reading is on Minecraft's food scale.
     "apps/cognition/python/person_cognition/interoception.py": {"food"},

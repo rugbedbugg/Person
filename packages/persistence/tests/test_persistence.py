@@ -356,11 +356,3 @@ def test_a_new_record_states_its_stream_and_cannot_claim_a_legacy_context() -> N
     assert "training_context" not in record
     with pytest.raises(EventRecordError, match="experience"):
         CanonicalEvent.from_json({k: v for k, v in record.items() if k != "experience"})
-
-
-def test_the_old_names_remain_importable_for_old_tools() -> None:
-    from person_persistence import EventJournal, EvidenceEvent, EvidenceJournal, EvidenceStore
-
-    assert EvidenceEvent is CanonicalEvent
-    assert EvidenceJournal is EventJournal
-    assert EvidenceStore.__name__ == "EventStore"

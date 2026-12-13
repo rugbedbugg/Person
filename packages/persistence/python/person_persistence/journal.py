@@ -119,7 +119,3 @@ class EventJournal:
 
     def count(self) -> int:
         return sum(1 for _ in self.read())
-
-
-#: Compatibility name (ADR 0027).
-EvidenceJournal = EventJournal

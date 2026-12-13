@@ -50,7 +50,7 @@ class BodyReading:
     The environment profile produces it from its percepts (Minecraft's:
     `person_minecraft.body.body_reading`), and it is the body view of the
     SelfState (ADR 0026). Its scales are Minecraft's today: 20 health and food
-    points and 10 bubbles of breath; see `docs/CURRENT_STATE.md`.
+    points and 10 bubbles of breath.
     """
 
     health: float

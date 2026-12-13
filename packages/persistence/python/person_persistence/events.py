@@ -33,8 +33,7 @@ EVENT_SCHEMA_VERSION = "person-event-v20"
 
 #: Versions this reader understands. A journal written before prediction-error
 #: instrumentation existed is still valid history and is read unchanged; only
-#: new records carry the current version. This is the compatibility rule
-#: `migrations/README.md` describes: read both, convert neither.
+#: new records carry the current version: read both, convert neither.
 SUPPORTED_EVIDENCE_SCHEMAS: tuple[str, ...] = (
     "person-evidence-v1",
     "person-evidence-v2",
@@ -447,10 +446,3 @@ def new_event(
         type=event_type,
         payload=dict(payload),
     )
-
-
-# Compatibility names. The journal was called the evidence journal before ADR
-# 0027 separated history from evidence; these keep old scripts importable.
-EvidenceEvent = CanonicalEvent
-EvidenceError = EventRecordError
-EVIDENCE_SCHEMA_VERSION = EVENT_SCHEMA_VERSION
