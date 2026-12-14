@@ -213,8 +213,14 @@ export class PersonRuntime {
         (areas.harvestable(position) ||
           this.permissions.mayBuild(position).allowed),
       canTargetEntity: (entity) =>
-        this.permissions.mayHunt(entity).allowed ||
+        this.permissions.mayAttack(entity).allowed ||
         this.permissions.mayDefend(entity).allowed,
+      canDeposit: (position) => {
+        const container = this.#embodiment.containerAt(position);
+        return container
+          ? this.permissions.mayDeposit(container).allowed
+          : false;
+      },
     };
   }
 

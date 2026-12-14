@@ -96,3 +96,41 @@ test("a pre-existing container can be looted but never deposited into", async ()
       "existing_container_deposit_forbidden",
   );
 });
+
+test("deposit uses a pre-existing chest when configuration explicitly permits it", async () => {
+  const world = await harness({
+    world: STORAGE_WORLD,
+    config: {
+      permissions: {
+        containers: {
+          existing: { withdraw: true, deposit: true },
+          owned: { withdraw: true, deposit: true },
+        },
+        hunting: {
+          passiveUnnamedAnimals: true,
+          namedAnimals: false,
+          tamedAnimals: false,
+        },
+        players: { combat: false },
+        villagers: { harm: false },
+        building: { enabled: true },
+        protectedAreas: { enforcement: "strict" },
+      },
+    },
+  });
+  const deposited = await world.run("deposit", {
+    category: "wood",
+    keep: 8,
+  });
+  assert.equal(
+    deposited.status,
+    "SUCCESS",
+    JSON.stringify(deposited.reasonCodes),
+  );
+  const shared = world.world.containerAt({ x: -5, y: 64, z: 0 });
+  assert.ok(shared);
+  assert.equal(
+    shared.contents.find((item) => item.name === "oak_log")?.count,
+    16,
+  );
+});

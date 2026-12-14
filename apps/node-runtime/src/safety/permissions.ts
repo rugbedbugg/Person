@@ -20,10 +20,9 @@ const deny = (reason: string): PermissionVerdict => ({
 /**
  * Capability gate.
  *
- * Every physical capability is explicit and fails closed. Two rules have no
- * configuration path to "yes" at all, and are checked here as well as in the
- * configuration schema: Person never deposits into a container it did not
- * place, and Person never targets players, villagers, named or tamed animals.
+ * Every physical capability is explicit and fails closed. Solo configurations
+ * keep non-owned deposits, named or tamed animal hunting, villager harm and
+ * player combat disabled, while multi-Person worlds may enable them in config.
  */
 export class PermissionGate {
   readonly areas: ProtectedAreas;
@@ -68,16 +67,14 @@ export class PermissionGate {
     return allow();
   }
 
-  /**
-   * Hunting is restricted to unnamed, untamed passive animals, for food.
-   * Players, villagers, named animals and tamed animals are never targets, and
-   * combat with players is out of scope entirely.
-   */
+  /** Hunting targets food animals permitted by configuration. */
   mayHunt(entity: EntityView): PermissionVerdict {
     if (entity.player) return deny("player_target_forbidden");
     if (entity.villager) return deny("villager_target_forbidden");
-    if (entity.named) return deny("named_animal_forbidden");
-    if (entity.tamed) return deny("tamed_animal_forbidden");
+    if (entity.named && !this.#config.permissions.hunting.namedAnimals)
+      return deny("named_animal_forbidden");
+    if (entity.tamed && !this.#config.permissions.hunting.tamedAnimals)
+      return deny("tamed_animal_forbidden");
     if (!entity.passive) return deny("not_a_passive_animal");
     if (!this.#config.permissions.hunting.passiveUnnamedAnimals)
       return deny("hunting_disabled");
@@ -85,20 +82,63 @@ export class PermissionGate {
     return allow();
   }
 
-  /** Bounded self-defence during an emergency. Never players or villagers. */
+  /** Direct combat against animals, mobs or configured social targets. */
+  mayAttack(entity: EntityView): PermissionVerdict {
+    if (entity.player) {
+      if (!this.#config.permissions.players.combat)
+        return deny("player_target_forbidden");
+      return this.areas.permitted(entity.position)
+        ? allow()
+        : deny("protected_area");
+    }
+    if (entity.villager) {
+      if (!this.#config.permissions.villagers.harm)
+        return deny("villager_target_forbidden");
+      return this.areas.permitted(entity.position)
+        ? allow()
+        : deny("protected_area");
+    }
+    if (entity.hostile) {
+      return this.areas.permitted(entity.position)
+        ? allow()
+        : deny("protected_area");
+    }
+    if (entity.named && !this.#config.permissions.hunting.namedAnimals)
+      return deny("named_animal_forbidden");
+    if (entity.tamed && !this.#config.permissions.hunting.tamedAnimals)
+      return deny("tamed_animal_forbidden");
+    if (entity.passive || entity.neutral) {
+      if (!this.#config.permissions.hunting.passiveUnnamedAnimals)
+        return deny("hunting_disabled");
+      return this.areas.permitted(entity.position)
+        ? allow()
+        : deny("protected_area");
+    }
+    return deny("not_a_permitted_target");
+  }
+
+  /** Bounded self-defence during an emergency. */
   mayDefend(entity: EntityView): PermissionVerdict {
-    if (entity.player) return deny("player_target_forbidden");
-    if (entity.villager) return deny("villager_target_forbidden");
-    if (entity.tamed || entity.named) return deny("owned_entity_forbidden");
+    if (entity.player && !this.#config.permissions.players.combat)
+      return deny("player_target_forbidden");
+    if (entity.villager && !this.#config.permissions.villagers.harm)
+      return deny("villager_target_forbidden");
+    if (entity.tamed && !this.#config.permissions.hunting.tamedAnimals)
+      return deny("owned_entity_forbidden");
+    if (entity.named && !this.#config.permissions.hunting.namedAnimals)
+      return deny("owned_entity_forbidden");
     if (!entity.hostile) return deny("not_a_hostile");
     return allow();
   }
 
   mayDeposit(container: ContainerView): PermissionVerdict {
-    if (container.storageId === null)
+    const owned = container.storageId !== null;
+    if (owned) {
+      if (!this.#config.permissions.containers.owned.deposit)
+        return deny("owned_deposit_disabled");
+    } else if (!this.#config.permissions.containers.existing.deposit) {
       return deny("existing_container_deposit_forbidden");
-    if (!this.#config.permissions.containers.owned.deposit)
-      return deny("owned_deposit_disabled");
+    }
     if (!this.areas.permitted(container.position))
       return deny("protected_area");
     return allow();
@@ -127,7 +167,8 @@ export class PermissionGate {
       build: config.building.enabled,
       hunt_passive_animal: config.hunting.passiveUnnamedAnimals,
       place_owned_storage: config.building.enabled,
-      deposit: config.containers.owned.deposit,
+      deposit:
+        config.containers.owned.deposit || config.containers.existing.deposit,
       withdraw: config.containers.owned.withdraw,
       withdraw_existing_container: config.containers.existing.withdraw,
       emergency_dig: true,

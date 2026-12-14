@@ -35,6 +35,7 @@ UNREMARKABLE_SKILLS: frozenset[str] = frozenset({"look", "look_around", "wait"})
 #: What a skill category is about, for remembering having done it.
 CATEGORY_SUBJECTS: Mapping[str, tuple[str, ...]] = {
     "food": ("food",),
+    "combat": ("animal", "hostile"),
     "shelter": ("shelter",),
     "crafting": ("crafting",),
     "storage": ("storage",),

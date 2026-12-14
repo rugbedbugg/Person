@@ -35,6 +35,7 @@
     "reachable_coal": "count of permitted coal resources in range",
     "reachable_plant_food": "count of permitted plant food resources in range",
     "reachable_animal": "count of permitted passive animal targets in range",
+    "target_in_range": "1 when a permitted hunt or combat target is within engagement range",
     "diggable_ground": "1 when an emergency refuge can be dug here",
     "harvesting_permitted": "1 when configuration allows harvesting here",
     "building_permitted": "1 when configuration allows building here",

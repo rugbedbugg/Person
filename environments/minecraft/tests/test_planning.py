@@ -62,7 +62,21 @@ def test_cooking_plan_derives_the_whole_dependency_chain(state: dict[str, float]
     assert "craft_furnace" in skills
     assert "mine_stone" in skills
     assert "craft_basic_tools" in skills
-    assert {"hunt"} & skills
+    assert "attack" in skills
+
+
+def test_cooking_plan_hunts_before_attacking_when_target_is_out_of_range(
+    state: dict[str, float],
+) -> None:
+    far = dict(state)
+    far["reachable_animal"] = 2.0
+    far["target_in_range"] = 0.0
+    plans = plan_for(far, GOALS["cooking"], limit=3)
+    assert plans
+    sequence = list(plans[0].skill_ids)
+    assert "hunt" in sequence
+    assert "attack" in sequence
+    assert sequence.index("hunt") < sequence.index("attack")
 
 
 def test_alternative_strategies_are_offered_for_shelter(state: dict[str, float]) -> None:
@@ -156,9 +170,9 @@ def test_the_cheapest_plan_asks_for_a_sensible_amount(state: dict[str, float]) -
     state["reachable_animal"] = 2.0
     plans = plan_for(state, GOALS["cooking"], limit=3)
     assert plans
-    hunt = next(step for step in plans[0].steps if step.skill_id == "hunt")
-    assert hunt.parameter_map["target_amount"] == 3, (
-        "cooking two items should not begin by hunting a dozen animals"
+    strike = next(step for step in plans[0].steps if step.skill_id == "attack")
+    assert strike.parameter_map["target_amount"] == 3, (
+        "cooking two items should not begin by taking a dozen animals"
     )
 
 

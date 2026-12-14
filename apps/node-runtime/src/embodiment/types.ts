@@ -192,6 +192,7 @@ export interface PhysicalGuard {
   canEnter(position: Position): boolean;
   canModify(position: Position): boolean;
   canTargetEntity(entity: EntityView): boolean;
+  canDeposit?(position: Position): boolean;
 }
 
 export interface Embodiment {

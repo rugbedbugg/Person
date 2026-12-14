@@ -21,6 +21,24 @@ export interface EmergencyAssessment {
   reasonCodes: string[];
 }
 
+/**
+ * Deliberate combat against hostiles suppresses only the single-threat
+ * `immediate_threat` flee trigger. L0 hazards, lethal-health retreats,
+ * hostile swarms and the skill's own `minHealth` floor stay active.
+ */
+export function allowsHostileEngagement(
+  category: string,
+  parameters: Readonly<Record<string, number | string | boolean>>,
+  assessment: EmergencyAssessment,
+): boolean {
+  return (
+    category === "combat" &&
+    (parameters["target_kind"] === "hostile" ||
+      parameters["target_kind"] === "any") &&
+    assessment.trigger === "immediate_threat"
+  );
+}
+
 export type ThreatState = "none" | "nearby" | "immediate";
 
 export interface SafetyThresholds {

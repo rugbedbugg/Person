@@ -177,6 +177,17 @@ def planning_facts(decision: Decision) -> dict[str, float]:
         "harvesting_permitted": 1.0 if permissions["harvest"] else 0.0,
         "building_permitted": 1.0 if permissions["build"] else 0.0,
         "hunting_permitted": 1.0 if permissions["huntPassive"] else 0.0,
+        "target_in_range": (
+            1.0
+            if any(
+                a["distance"] <= 4
+                for a in recognised(evidence_percepts(percepts)["reachable_animal"])
+            )
+            or any(
+                h["detail"] == "central" and h["distance"] <= 4 for h in percepts.nearby["hostiles"]
+            )
+            else 0.0
+        ),
         "rested": 0.0,
         "stored_surplus": 0.0,
         "withdrawn": 0.0,

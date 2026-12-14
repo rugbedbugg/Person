@@ -142,8 +142,8 @@
                   "type": "boolean"
                 },
                 "deposit": {
-                  "const": false,
-                  "description": "Person never alters a container it did not place. This value has exactly one legal setting."
+                  "type": "boolean",
+                  "description": "Whether Person may deposit into a container it did not place. Solo configs keep this false."
                 }
               }
             },
@@ -171,10 +171,10 @@
               "type": "boolean"
             },
             "namedAnimals": {
-              "const": false
+              "type": "boolean"
             },
             "tamedAnimals": {
-              "const": false
+              "type": "boolean"
             }
           }
         },
@@ -184,7 +184,7 @@
           "required": ["combat"],
           "properties": {
             "combat": {
-              "const": false
+              "type": "boolean"
             }
           }
         },
@@ -194,7 +194,7 @@
           "required": ["harm"],
           "properties": {
             "harm": {
-              "const": false
+              "type": "boolean"
             }
           }
         },

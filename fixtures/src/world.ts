@@ -1164,10 +1164,10 @@ export class FixtureWorld implements Embodiment {
         "no_container",
         "No container at that position",
       );
-    if (container.storageId === null)
+    if (container.storageId === null && !this.#guard?.canDeposit?.(position))
       throw new EmbodimentError(
         "existing_container_deposit_forbidden",
-        "The fixture refuses deposits into containers Person did not place",
+        "Deposit into a non-owned container is not permitted",
       );
     this.#invalidate();
     const moved: ItemStack[] = [];

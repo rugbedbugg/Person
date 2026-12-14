@@ -2,7 +2,7 @@
   "id": "deposit",
   "version": 1,
   "category": "storage",
-  "summary": "Deposit surplus items into a chest that Person placed itself.",
+  "summary": "Deposit surplus items into a permitted container, keeping a working reserve.",
   "parameters": {
     "category": {
       "type": "string",

@@ -1,4 +1,5 @@
 import type { SkillImplementation } from "../execution.ts";
+import { combatSkills } from "./combat.ts";
 import { craftingSkills } from "./crafting.ts";
 import { emergencySkills } from "./emergency.ts";
 import { foodSkills } from "./food.ts";
@@ -17,6 +18,7 @@ export const SKILL_IMPLEMENTATIONS: Readonly<
 > = Object.freeze({
   ...emergencySkills,
   ...foodSkills,
+  ...combatSkills,
   ...resourceSkills,
   ...craftingSkills,
   ...shelterSkills,

@@ -2,7 +2,7 @@
   "id": "loot",
   "version": 1,
   "category": "storage",
-  "summary": "Withdraw from a pre-existing container that configuration explicitly permits. Never deposits.",
+  "summary": "Loot items from an unowned container permitted by configuration.",
   "parameters": {
     "amount": {
       "type": "integer",

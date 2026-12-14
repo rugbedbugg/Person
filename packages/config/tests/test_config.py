@@ -37,10 +37,27 @@ def test_cognition_fails_closed_when_the_runtime_disagrees() -> None:
         settings.cross_check(learning_mode="off", evidence_directory="/somewhere/else")
 
 
-def test_schema_rejects_a_deposit_into_pre_existing_containers() -> None:
+def test_permission_booleans_default_closed_and_validate_types() -> None:
+    for path in sorted((REPOSITORY / "examples").glob("*.toml")):
+        document = tomllib.loads(path.read_text(encoding="utf-8"))
+        validate_config_document(document)
+        perms = document["permissions"]
+        assert perms["containers"]["existing"]["deposit"] is False, path.name
+        assert perms["hunting"]["namedAnimals"] is False, path.name
+        assert perms["hunting"]["tamedAnimals"] is False, path.name
+        assert perms["players"]["combat"] is False, path.name
+        assert perms["villagers"]["harm"] is False, path.name
+        assert perms["protectedAreas"]["enforcement"] == "strict", path.name
+
     document = tomllib.loads((REPOSITORY / "examples/fixture.toml").read_text(encoding="utf-8"))
-    validate_config_document(document)
     document["permissions"]["containers"]["existing"]["deposit"] = True
+    document["permissions"]["hunting"]["namedAnimals"] = True
+    document["permissions"]["hunting"]["tamedAnimals"] = True
+    document["permissions"]["players"]["combat"] = True
+    document["permissions"]["villagers"]["harm"] = True
+    validate_config_document(document)
+
+    document["permissions"]["containers"]["existing"]["deposit"] = "yes"
     with pytest.raises(ConfigError, match="deposit"):
         validate_config_document(document)
 

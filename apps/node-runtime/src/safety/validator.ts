@@ -9,7 +9,11 @@ import { SkillSpecError, type SkillRegistry } from "#skills";
 import type { WorldSnapshot } from "../embodiment/types.ts";
 import { SKILL_IMPLEMENTATIONS } from "../skills/impl/index.ts";
 import type { PermissionGate } from "./permissions.ts";
-import type { EmergencyAssessment, SafetyKernel } from "./safety-kernel.ts";
+import {
+  allowsHostileEngagement,
+  type EmergencyAssessment,
+  type SafetyKernel,
+} from "./safety-kernel.ts";
 
 export interface ValidationOutcome {
   decision: ValidationVerdict;
@@ -126,7 +130,10 @@ export class InvocationValidator {
     if (clamped) reasonCodes.push("limits_clamped_to_spec");
 
     const assessment = this.#kernel.assess(snapshot);
-    if (assessment) {
+    if (
+      assessment &&
+      !allowsHostileEngagement(spec.category, parameters, assessment)
+    ) {
       const replacement = this.emergencyInvocation(assessment);
       if (replacement && replacement.skillId === invocation.skillId)
         return {

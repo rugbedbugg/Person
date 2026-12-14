@@ -45,7 +45,7 @@ function ownedContainers(context: SkillContext): ContainerView[] {
  * The provenance record is what later authorises a deposit. A container Person
  * did not place never acquires one.
  */
-export const placeOwnedChest: SkillImplementation = async (context) => {
+export const placeChest: SkillImplementation = async (context) => {
   if (itemCount(context.snapshot().inventory, "chest") === 0)
     throw new SkillFailure(
       "missing_materials",
@@ -84,18 +84,31 @@ export const placeOwnedChest: SkillImplementation = async (context) => {
   });
 };
 
-/** Deposit surplus into an owned chest, keeping a working reserve. */
-export const depositOwnedStorage: SkillImplementation = async (context) => {
+/** Deposit surplus into a permitted container, preferring owned chests first. */
+export const deposit: SkillImplementation = async (context) => {
   const category = context.text("category") as Category;
   const keep = context.number("keep");
-  const containers = ownedContainers(context);
-  if (containers.length === 0)
+  const origin = context.snapshot().position;
+  const owned = ownedContainers(context);
+  const shared = context
+    .snapshot()
+    .containers.filter(
+      (container) =>
+        container.kind !== "furnace" &&
+        container.storageId === null &&
+        context.permissions.mayDeposit(container).allowed,
+    )
+    .sort(
+      (a, b) => distance(origin, a.position) - distance(origin, b.position),
+    );
+  const candidates = [...owned, ...shared];
+  if (candidates.length === 0)
     throw new SkillFailure(
       "no_owned_storage",
       "INVALIDATED",
-      "No Person-owned container exists",
+      "No permitted container exists for deposit",
     );
-  const container = containers[0];
+  const container = candidates[0];
   if (!container)
     throw new SkillFailure(
       "no_owned_storage",
@@ -106,9 +119,7 @@ export const depositOwnedStorage: SkillImplementation = async (context) => {
   const verdict = context.permissions.mayDeposit(container);
   if (!verdict.allowed)
     throw new SkillFailure(
-      verdict.reason === "existing_container_deposit_forbidden"
-        ? "no_owned_storage"
-        : "no_owned_storage",
+      "no_owned_storage",
       "INVALIDATED",
       `Deposit denied: ${verdict.reason}`,
     );
@@ -145,7 +156,7 @@ export const depositOwnedStorage: SkillImplementation = async (context) => {
 };
 
 /** Withdraw from an owned chest. */
-export const withdrawOwnedStorage: SkillImplementation = async (context) => {
+export const withdraw: SkillImplementation = async (context) => {
   const category = context.text("category") as Category;
   const amount = context.number("amount");
   const containers = ownedContainers(context);
@@ -204,7 +215,7 @@ export const withdrawOwnedStorage: SkillImplementation = async (context) => {
  * Withdraw from a pre-existing container that configuration permits.
  * This skill has no deposit path at all; that is deliberate.
  */
-export const lootPermittedContainer: SkillImplementation = async (context) => {
+export const loot: SkillImplementation = async (context) => {
   const amount = context.number("amount");
   const origin = context.snapshot().position;
   const candidates = context
@@ -254,10 +265,10 @@ export const lootPermittedContainer: SkillImplementation = async (context) => {
 };
 
 export const storageSkills: Record<string, SkillImplementation> = {
-  place_chest: placeOwnedChest,
-  deposit: depositOwnedStorage,
-  withdraw: withdrawOwnedStorage,
-  loot: lootPermittedContainer,
+  place_chest: placeChest,
+  deposit,
+  withdraw,
+  loot,
 };
 
 export type { Position };

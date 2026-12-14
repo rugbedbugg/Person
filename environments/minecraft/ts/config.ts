@@ -18,7 +18,7 @@ export type MinecraftEmbodiment = (typeof MINECRAFT_EMBODIMENTS)[number];
 export type MinecraftDifficulty = "peaceful" | "normal";
 
 export interface ContainerPermissions {
-  existing: { withdraw: boolean; deposit: false };
+  existing: { withdraw: boolean; deposit: boolean };
   owned: { withdraw: boolean; deposit: boolean };
 }
 
@@ -26,11 +26,11 @@ export interface Permissions {
   containers: ContainerPermissions;
   hunting: {
     passiveUnnamedAnimals: boolean;
-    namedAnimals: false;
-    tamedAnimals: false;
+    namedAnimals: boolean;
+    tamedAnimals: boolean;
   };
-  players: { combat: false };
-  villagers: { harm: false };
+  players: { combat: boolean };
+  villagers: { harm: boolean };
   building: { enabled: boolean };
   protectedAreas: { enforcement: "strict" };
 }
@@ -127,9 +127,6 @@ export function validateMinecraftConfig(
         "/authorization is required when runtime.embodiment is mineflayer",
       );
   }
-
-  if (config.permissions.containers.existing.deposit !== false)
-    problems.push("/permissions/containers/existing/deposit must be false");
 
   if (problems.length)
     throw new ConfigError("Configuration is not usable", problems);

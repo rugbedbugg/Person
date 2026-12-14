@@ -246,7 +246,7 @@ export const digIn: SkillImplementation = async (context) => {
 };
 
 /** Hold position in a verified safe place for the requested budget. */
-export const waitSafely: SkillImplementation = async (context) => {
+export const wait: SkillImplementation = async (context) => {
   const total = context.number("ticks");
   const step = 20;
   let waited = 0;
@@ -413,7 +413,7 @@ export const emergencySkills: Record<string, SkillImplementation> = {
   flee,
   restore_air: restoreAir,
   dig_in: digIn,
-  wait: waitSafely,
+  wait,
   return_home: returnHome,
 };
 

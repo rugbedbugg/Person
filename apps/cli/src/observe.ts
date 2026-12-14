@@ -89,8 +89,12 @@ export async function captureObservation(
       areas.permitted(position) &&
       (areas.harvestable(position) || permissions.mayBuild(position).allowed),
     canTargetEntity: (entity) =>
-      permissions.mayHunt(entity).allowed ||
+      permissions.mayAttack(entity).allowed ||
       permissions.mayDefend(entity).allowed,
+    canDeposit: (position) => {
+      const container = embodiment.containerAt(position);
+      return container ? permissions.mayDeposit(container).allowed : false;
+    },
   };
   try {
     // Inside the try: installing the guard is the first thing that touches the

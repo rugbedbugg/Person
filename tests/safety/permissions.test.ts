@@ -197,60 +197,144 @@ test("container permissions are asymmetric by provenance", () => {
   assert.equal(gate.mayDeposit(owned).allowed, true);
 });
 
-test("configuration cannot enable deposits into pre-existing containers", () => {
-  assert.throws(
-    () =>
-      baseConfig({
-        config: {
-          permissions: {
-            containers: {
-              existing: { withdraw: true, deposit: true as unknown as false },
-              owned: { withdraw: true, deposit: true },
-            },
-            hunting: {
-              passiveUnnamedAnimals: true,
-              namedAnimals: false,
-              tamedAnimals: false,
-            },
-            players: { combat: false },
-            villagers: { harm: false },
-            building: { enabled: true },
-            protectedAreas: { enforcement: "strict" },
-          },
+test("deposits into pre-existing containers are configurable and still respect protected areas", () => {
+  const defaults = baseConfig();
+  assert.equal(defaults.permissions.containers.existing.deposit, false);
+
+  const shared = baseConfig({
+    config: {
+      permissions: {
+        ...defaults.permissions,
+        containers: {
+          existing: { withdraw: true, deposit: true },
+          owned: { withdraw: true, deposit: true },
         },
-      }),
-    /deposit/,
+      },
+    },
+  });
+  const gate = new PermissionGate(shared);
+  assert.equal(
+    gate.mayDeposit({
+      position: { x: 2, y: 64, z: 2 },
+      kind: "chest",
+      contents: [],
+      storageId: null,
+    }).allowed,
+    true,
+  );
+  assert.equal(
+    gate.mayDeposit({
+      position: { x: 20, y: 64, z: 20 },
+      kind: "chest",
+      contents: [],
+      storageId: null,
+    }).allowed,
+    false,
   );
 });
 
-test("configuration cannot enable player combat or hunting protected animals", () => {
-  const forbidden = [
-    { players: { combat: true } },
-    {
-      hunting: {
-        passiveUnnamedAnimals: true,
-        namedAnimals: true,
-        tamedAnimals: false,
-      },
-    },
-    {
-      hunting: {
-        passiveUnnamedAnimals: true,
-        namedAnimals: false,
-        tamedAnimals: true,
-      },
-    },
-    { villagers: { harm: true } },
-    { protectedAreas: { enforcement: "advisory" } },
-  ];
-  for (const override of forbidden) {
-    assert.throws(() => {
-      const config = baseConfig();
-      baseConfig({
-        config: {
-          permissions: { ...config.permissions, ...override } as never,
+test("combat and hunting permissions honour explicit overrides while enforcement stays strict", () => {
+  const defaults = baseConfig();
+  const enabled = baseConfig({
+    config: {
+      permissions: {
+        ...defaults.permissions,
+        hunting: {
+          passiveUnnamedAnimals: true,
+          namedAnimals: true,
+          tamedAnimals: true,
         },
-      });
-    }, /Configuration/);
-  }
+        players: { combat: true },
+        villagers: { harm: true },
+      },
+    },
+  });
+  const gate = new PermissionGate(enabled);
+  assert.equal(
+    gate.mayAttack({
+      entityId: 1,
+      name: "player",
+      username: "peer",
+      uuid: null,
+      position: { x: 2, y: 64, z: 0 },
+      distance: 2,
+      hostile: false,
+      passive: false,
+      neutral: false,
+      player: true,
+      villager: false,
+      named: true,
+      tamed: false,
+      ranged: false,
+    }).allowed,
+    true,
+  );
+  assert.equal(
+    gate.mayAttack({
+      entityId: 2,
+      name: "villager",
+      username: null,
+      uuid: null,
+      position: { x: 2, y: 64, z: 0 },
+      distance: 2,
+      hostile: false,
+      passive: false,
+      neutral: false,
+      player: false,
+      villager: true,
+      named: false,
+      tamed: false,
+      ranged: false,
+    }).allowed,
+    true,
+  );
+  assert.equal(
+    gate.mayHunt({
+      entityId: 3,
+      name: "cow",
+      username: null,
+      uuid: null,
+      position: { x: 2, y: 64, z: 0 },
+      distance: 2,
+      hostile: false,
+      passive: true,
+      neutral: false,
+      player: false,
+      villager: false,
+      named: true,
+      tamed: true,
+      ranged: false,
+    }).allowed,
+    true,
+  );
+  assert.equal(
+    gate.mayAttack({
+      entityId: 4,
+      name: "player",
+      username: "peer",
+      uuid: null,
+      position: { x: 20, y: 64, z: 20 },
+      distance: 28,
+      hostile: false,
+      passive: false,
+      neutral: false,
+      player: true,
+      villager: false,
+      named: true,
+      tamed: false,
+      ranged: false,
+    }).allowed,
+    false,
+  );
+
+  assert.throws(() => {
+    baseConfig({
+      config: {
+        permissions: {
+          ...defaults.permissions,
+          protectedAreas: { enforcement: "advisory" as never },
+        },
+      },
+    });
+  }, /Configuration/);
 });

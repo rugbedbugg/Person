@@ -19,7 +19,35 @@ const base = {
   events: [],
 };
 
-test("hunting takes only unnamed, untamed passive animals", async () => {
+test("hunt closes into range of a permitted animal without dealing damage", async () => {
+  const world = await harness({
+    world: {
+      ...base,
+      entities: [
+        { name: "cow", position: { x: 8, y: 64, z: 0 } },
+        { name: "cow", position: { x: 2, y: 64, z: 2 }, named: true },
+        { name: "sheep", position: { x: -2, y: 64, z: 1 }, tamed: true },
+      ],
+    },
+  });
+  const result = await world.run("hunt", {
+    target_kind: "animal",
+    max_distance: 16,
+  });
+  assert.equal(result.status, "SUCCESS", JSON.stringify(result.reasonCodes));
+  assert.ok(result.evidenceKinds.includes("position_reached"));
+  assert.equal(
+    world.world.findEntities().length,
+    3,
+    "hunt must not kill or remove any entity",
+  );
+  assert.equal(
+    result.inventoryDelta.filter((item) => item.delta > 0).length,
+    0,
+  );
+});
+
+test("attack takes only unnamed, untamed passive animals by default", async () => {
   const world = await harness({
     world: {
       ...base,
@@ -30,7 +58,8 @@ test("hunting takes only unnamed, untamed passive animals", async () => {
       ],
     },
   });
-  const result = await world.run("hunt", {
+  const result = await world.run("attack", {
+    target_kind: "animal",
     target_amount: 1,
     max_distance: 16,
   });
@@ -50,6 +79,51 @@ test("hunting takes only unnamed, untamed passive animals", async () => {
     survivors.some((entity) => entity.tamed),
     "the tamed animal must still be alive",
   );
+});
+
+test("hunt and attack engage hostile mobs while swarms still preempt", async () => {
+  const single = await harness({
+    world: {
+      ...base,
+      entities: [{ name: "zombie", position: { x: 5, y: 64, z: 0 } }],
+    },
+  });
+  const tracked = await single.run("hunt", {
+    target_kind: "hostile",
+    max_distance: 16,
+  });
+  assert.equal(tracked.status, "SUCCESS", JSON.stringify(tracked.reasonCodes));
+  assert.equal(single.world.findEntities().length, 1);
+
+  const defeated = await single.run("attack", {
+    target_kind: "hostile",
+    target_amount: 1,
+    max_distance: 16,
+  });
+  assert.equal(
+    defeated.status,
+    "SUCCESS",
+    JSON.stringify(defeated.reasonCodes),
+  );
+  assert.equal(single.world.findEntities().length, 0);
+
+  const swarm = await harness({
+    world: {
+      ...base,
+      entities: [
+        { name: "zombie", position: { x: 3, y: 64, z: 0 } },
+        { name: "zombie", position: { x: 4, y: 64, z: 1 } },
+        { name: "zombie", position: { x: 4, y: 64, z: -1 } },
+      ],
+    },
+  });
+  const preempted = await swarm.run("attack", {
+    target_kind: "hostile",
+    target_amount: 1,
+    max_distance: 16,
+  });
+  assert.equal(preempted.status, "PREEMPTED");
+  assert.ok(preempted.reasonCodes.includes("hostile_swarm"));
 });
 
 test("eat raises hunger and stops at the target", async () => {

@@ -8,9 +8,10 @@ import { type SkillRegistry } from "#skills";
 import type { Embodiment, WorldSnapshot } from "../embodiment/types.ts";
 import { DisconnectedError } from "../embodiment/types.ts";
 import type { PermissionGate } from "../safety/permissions.ts";
-import type {
-  EmergencyAssessment,
-  SafetyKernel,
+import {
+  allowsHostileEngagement,
+  type EmergencyAssessment,
+  type SafetyKernel,
 } from "../safety/safety-kernel.ts";
 import type { PlacementLedger } from "../runtime/placement-ledger.ts";
 import {
@@ -150,7 +151,15 @@ export class SkillRunner {
           throw new BudgetExceededError("health");
         if (!request.emergency) {
           const assessment = this.#kernel.assess(now);
-          if (assessment) throw new PreemptedError(assessment);
+          if (
+            assessment &&
+            !allowsHostileEngagement(
+              spec.category,
+              request.parameters,
+              assessment,
+            )
+          )
+            throw new PreemptedError(assessment);
         }
       },
       note: (kind, detail) => {

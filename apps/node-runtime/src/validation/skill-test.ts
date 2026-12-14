@@ -320,8 +320,12 @@ export async function runSkillValidation(
       areas.permitted(position) &&
       (areas.harvestable(position) || permissions.mayBuild(position).allowed),
     canTargetEntity: (entity) =>
-      permissions.mayHunt(entity).allowed ||
+      permissions.mayAttack(entity).allowed ||
       permissions.mayDefend(entity).allowed,
+    canDeposit: (position) => {
+      const container = options.embodiment.containerAt(position);
+      return container ? permissions.mayDeposit(container).allowed : false;
+    },
   };
   report.navigation.homePosition = ledger.home.position;
 

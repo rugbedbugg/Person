@@ -1366,10 +1366,10 @@ export class MineflayerEmbodiment extends EventEmitter implements Embodiment {
 
   async deposit(position: Position, items: ItemStack[]): Promise<ItemStack[]> {
     const storageId = this.#ownedStorage.get(positionKey(position));
-    if (!storageId)
+    if (!storageId && !this.#guard?.canDeposit?.(position))
       throw new EmbodimentError(
         "existing_container_deposit_forbidden",
-        "Person never deposits into a container it did not place",
+        "Deposit into a non-owned container is not permitted",
       );
     const bot = this.bot;
     const block = bot.blockAt(vec(position));

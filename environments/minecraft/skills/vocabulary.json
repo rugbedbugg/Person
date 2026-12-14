@@ -3,6 +3,7 @@
   "categories": [
     "emergency",
     "food",
+    "combat",
     "resources",
     "crafting",
     "shelter",
@@ -69,6 +70,7 @@
       "stone",
       "stone_axe",
       "stone_pickaxe",
+      "target_in_range",
       "tool_tier",
       "wood",
       "wooden_axe",
@@ -91,6 +93,7 @@
       "stone",
       "stone_axe",
       "stone_pickaxe",
+      "target_in_range",
       "tool_tier",
       "wood",
       "wooden_axe",

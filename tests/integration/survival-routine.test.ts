@@ -46,6 +46,11 @@ test("a complete survival routine runs end to end against the fixture", async ()
   await step("craft_basic_tools");
   await step("mine_stone", { target_amount: 12, max_distance: 48 });
   await step("hunt", {
+    target_kind: "animal",
+    max_distance: 32,
+  });
+  await step("attack", {
+    target_kind: "animal",
     target_amount: 2,
     max_distance: 32,
   });

@@ -463,8 +463,8 @@ def test_an_experiment_uses_only_a_capability_person_has_and_spends_nothing() ->
     # Nothing that uses materials up, nothing risky, nothing an emergency.
     eating = replace(admitted(), intervention="eat")
     assert design(eating, registry) is None
-    hunting = replace(admitted(), intervention="hunt")
-    assert design(hunting, registry) is None, "riskier than the limit"
+    attacking = replace(admitted(), intervention="attack")
+    assert design(attacking, registry) is None, "riskier than the limit"
     fleeing = replace(admitted(), intervention="flee")
     assert design(fleeing, registry) is None
 

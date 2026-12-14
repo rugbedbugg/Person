@@ -127,8 +127,12 @@ export async function harness(options: HarnessOptions = {}): Promise<Harness> {
       areas.permitted(position) &&
       (areas.harvestable(position) || permissions.mayBuild(position).allowed),
     canTargetEntity: (entity) =>
-      permissions.mayHunt(entity).allowed ||
+      permissions.mayAttack(entity).allowed ||
       permissions.mayDefend(entity).allowed,
+    canDeposit: (position) => {
+      const container = world.containerAt(position);
+      return container ? permissions.mayDeposit(container).allowed : false;
+    },
   };
   world.setGuard(guard);
   await world.connect();

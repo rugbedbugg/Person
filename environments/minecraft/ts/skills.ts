@@ -8,6 +8,7 @@ import type { SkillSpec } from "#skills";
 export type MinecraftSkillCategory =
   | "emergency"
   | "food"
+  | "combat"
   | "resources"
   | "crafting"
   | "shelter"
