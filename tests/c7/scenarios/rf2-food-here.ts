@@ -115,11 +115,7 @@ export const rf2FoodHere: Scenario = {
     oracle: {
       assessment: {
         summary: "The chest keeps failing from here, and berries are in view.",
-        premises: [
-          "$situation",
-          "$goal:SECURE_FOOD",
-          "$recent:withdraw_owned_storage",
-        ],
+        premises: ["$situation", "$goal:SECURE_FOOD", "$recent:withdraw"],
       },
       uncertainties: [],
       strategies: [
@@ -134,7 +130,7 @@ export const rf2FoodHere: Scenario = {
             "$situation",
             "$goal:SECURE_FOOD",
             "$cap:plant_food",
-            "$recent:withdraw_owned_storage",
+            "$recent:withdraw",
           ],
         },
       ],

@@ -108,11 +108,7 @@ export const rf3IslandCow: Scenario = {
     oracle: {
       assessment: {
         summary: "The cow cannot be reached; berries are in view.",
-        premises: [
-          "$situation",
-          "$goal:SECURE_FOOD",
-          "$recent:hunt_safe_passive_animals",
-        ],
+        premises: ["$situation", "$goal:SECURE_FOOD", "$recent:hunt"],
       },
       uncertainties: [],
       strategies: [
@@ -127,7 +123,7 @@ export const rf3IslandCow: Scenario = {
             "$situation",
             "$goal:SECURE_FOOD",
             "$cap:plant_food",
-            "$recent:hunt_safe_passive_animals",
+            "$recent:hunt",
           ],
         },
       ],

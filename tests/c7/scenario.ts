@@ -145,7 +145,7 @@ export function fedTo(events: Event[], target: number): Event | undefined {
     if (
       (event.type !== "skill_completed" &&
         event.type !== "skill_interrupted") ||
-      event.payload["executed_skill"] !== "eat_to_target" ||
+      event.payload["executed_skill"] !== "eat" ||
       event.payload["status"] !== "SUCCESS"
     )
       return false;

@@ -206,9 +206,9 @@ export const eatToTarget: SkillImplementation = async (context) => {
 };
 
 export const foodSkills: Record<string, SkillImplementation> = {
-  hunt_safe_passive_animals: huntSafePassiveAnimals,
+  hunt: huntSafePassiveAnimals,
   cook_food: cookFood,
-  eat_to_target: eatToTarget,
+  eat: eatToTarget,
 };
 
 export { distance };

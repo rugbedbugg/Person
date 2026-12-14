@@ -80,8 +80,8 @@ test("a successful skill test exits on its own", async () => {
     `the process had to be killed after ${result.elapsedMs}ms: something is holding the event loop open\n${result.stderr}`,
   );
   assert.equal(result.code, 0, result.stdout + result.stderr);
-  assert.match(result.stdout, /Skill validation: wait_safely/);
-  assert.match(result.stdout, /executed\s+wait_safely/);
+  assert.match(result.stdout, /Skill validation: wait/);
+  assert.match(result.stdout, /executed\s+wait/);
   assert.match(result.stdout, /learning\s+unchanged/);
   assert.match(result.stdout, /report\s+\S+skill-tests\S+\.json/);
 });
@@ -118,7 +118,7 @@ test("operator setup that is never confirmed refuses instead of waiting forever"
   assert.match(result.stdout, /operator_setup_abandoned/);
   assert.doesNotMatch(
     result.stdout,
-    /executed\s+wait_safely/,
+    /executed\s+wait/,
     "the measured skill must never have run",
   );
 });

@@ -122,12 +122,7 @@ test("inspect skills lists the whole library with its revision", () => {
   const result = inspectCommand("skills", undefined, false);
   assert.equal(result.code, 0);
   assert.match(result.output, /Skill library [0-9a-f]{16}/);
-  for (const skill of [
-    "flee",
-    "gather_wood",
-    "cook_food",
-    "deposit_owned_storage",
-  ])
+  for (const skill of ["flee", "gather_wood", "cook_food", "deposit"])
     assert.match(result.output, new RegExp(`\\b${skill}\\b`));
 });
 
@@ -278,12 +273,12 @@ test("skill-test is parsed like the other commands, and demands a skill", () => 
     "--config",
     "examples/fixture.toml",
     "--skill",
-    "wait_safely",
+    "wait",
     "--port",
     "51234",
   ]);
   assert.equal(parsed.command, "skill-test");
-  assert.equal(parsed.skillId, "wait_safely");
+  assert.equal(parsed.skillId, "wait");
   assert.equal(parsed.operatorSetup, false);
   assert.equal(parsed.connection.port, 51234);
 
@@ -302,7 +297,7 @@ test("skill-test is parsed like the other commands, and demands a skill", () => 
     /needs --skill/,
   );
   assert.throws(
-    () => parseArguments(["skill-test", "--skill", "wait_safely"]),
+    () => parseArguments(["skill-test", "--skill", "wait"]),
     /needs --config/,
   );
   assert.throws(
@@ -329,7 +324,7 @@ test("skill-test is parsed like the other commands, and demands a skill", () => 
           "--config",
           "c.toml",
           "--skill",
-          "wait_safely",
+          "wait",
           forbidden,
           "anything",
         ]),
@@ -346,5 +341,5 @@ test("skill-test refuses a skill the library does not contain", async () => {
   });
   assert.equal(result.code, 2);
   assert.match(result.output, /not a registered skill/);
-  assert.match(result.output, /wait_safely/, "it lists what is available");
+  assert.match(result.output, /wait/, "it lists what is available");
 });

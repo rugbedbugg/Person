@@ -118,13 +118,13 @@ test("a registered skill runs end to end and is reported honestly", async () => 
   const run = await runSkillValidation({
     config,
     embodiment: body,
-    skillId: "wait_safely",
+    skillId: "wait",
     parameters: { ticks: 40 },
   });
 
   assert.equal(run.code, 0, JSON.stringify(run.report.failure));
-  assert.equal(run.report.requestedSkill, "wait_safely");
-  assert.equal(run.report.actualSkill, "wait_safely");
+  assert.equal(run.report.requestedSkill, "wait");
+  assert.equal(run.report.actualSkill, "wait");
   assert.equal(run.report.safety.decision, "ACCEPT");
   assert.equal(run.report.terminalStatus, "SUCCESS");
   assert.equal(run.report.result, "completed");
@@ -137,7 +137,7 @@ test("a registered skill runs end to end and is reported honestly", async () => 
   // else, and the parameters it ran under are the library's, not the caller's.
   assert.ok(calls.includes("waitTicks"));
   for (const method of PHYSICAL.filter((name) => name !== "waitTicks"))
-    assert.ok(!calls.includes(method), `wait_safely called ${method}`);
+    assert.ok(!calls.includes(method), `wait called ${method}`);
   assert.deepEqual(run.report.safety.executedParameters, { ticks: 40 });
 });
 
@@ -166,7 +166,7 @@ test("a parameter the skill does not accept is refused before connecting", async
   const run = await runSkillValidation({
     config,
     embodiment: body,
-    skillId: "wait_safely",
+    skillId: "wait",
     parameters: { coordinates: "0,64,0" },
   });
 
@@ -177,7 +177,7 @@ test("a parameter the skill does not accept is refused before connecting", async
   const outOfRange = await runSkillValidation({
     config,
     embodiment: watched(world).body,
-    skillId: "wait_safely",
+    skillId: "wait",
     parameters: { ticks: 999999 },
   });
   assert.equal(outOfRange.report.failure?.reason, "invalid_parameters");
@@ -200,7 +200,7 @@ test("the safety kernel refuses a skill whose permission is switched off", async
   const run = await runSkillValidation({
     config,
     embodiment: world,
-    skillId: "hunt_safe_passive_animals",
+    skillId: "hunt",
   });
 
   assert.equal(run.report.safety.decision, "REJECT");
@@ -223,12 +223,12 @@ test("a replaced skill is never reported as the skill that ran", async () => {
   const run = await runSkillValidation({
     config,
     embodiment: world,
-    skillId: "wait_safely",
+    skillId: "wait",
     parameters: { ticks: 40 },
   });
 
   assert.equal(run.report.safety.decision, "REPLACE");
-  assert.equal(run.report.requestedSkill, "wait_safely");
+  assert.equal(run.report.requestedSkill, "wait");
   assert.equal(run.report.actualSkill, "flee");
   assert.equal(run.report.requestedSkillStatus, "PREEMPTED");
   assert.ok(run.report.safety.emergency);
@@ -247,7 +247,7 @@ test("both observations are captured and both validate against the schema", asyn
   const run = await runSkillValidation({
     config,
     embodiment: world,
-    skillId: "wait_safely",
+    skillId: "wait",
     parameters: { ticks: 40 },
   });
 
@@ -268,7 +268,7 @@ test("both observations are captured and both validate against the schema", asyn
   // observation does.
   assert.equal(
     run.report.postObservation?.previousOutcome?.executedSkill,
-    "wait_safely",
+    "wait",
   );
 });
 
@@ -279,7 +279,7 @@ test("a validation run leaves the learner exactly as it found it", async () => {
   const run = await runSkillValidation({
     config,
     embodiment: world,
-    skillId: "wait_safely",
+    skillId: "wait",
     parameters: { ticks: 40 },
   });
 
@@ -309,14 +309,14 @@ test("the report is written where validation reports belong, and is complete", a
   const run = await runSkillValidation({
     config,
     embodiment: world,
-    skillId: "wait_safely",
+    skillId: "wait",
     parameters: { ticks: 40 },
   });
 
   assert.ok(run.reportPath, "a report path is required");
   assert.match(
     run.reportPath ?? "",
-    /validation[/\\]skill-tests[/\\].*wait_safely.*\.json$/,
+    /validation[/\\]skill-tests[/\\].*wait.*\.json$/,
   );
   const stored = JSON.parse(
     readFileSync(run.reportPath as string, "utf8"),
@@ -357,7 +357,7 @@ test("the report is written where validation reports belong, and is complete", a
   ])
     assert.ok(field in stored, `the report must record ${field}`);
 
-  assert.equal(stored.invocation?.skillId, "wait_safely");
+  assert.equal(stored.invocation?.skillId, "wait");
   assert.equal(stored.invocation?.type, "SkillInvocation");
   assert.equal(
     protocolValidator().validate(stored.invocation).valid,
@@ -397,7 +397,7 @@ test("the status file says a validation run is happening, and which phase", asyn
   await runSkillValidation({
     config,
     embodiment: body,
-    skillId: "wait_safely",
+    skillId: "wait",
     parameters: { ticks: 40 },
   });
 
@@ -411,8 +411,8 @@ test("the status file says a validation run is happening, and which phase", asyn
   assert.equal(final.phase, "stopped");
   assert.equal(final.connection, "disconnected");
   assert.equal(final.learningMode, "off");
-  assert.equal(final.lastValidation?.requestedSkill, "wait_safely");
-  assert.equal(final.lastValidation?.executedSkill, "wait_safely");
+  assert.equal(final.lastValidation?.requestedSkill, "wait");
+  assert.equal(final.lastValidation?.executedSkill, "wait");
   // An operator watching from another terminal needs the live facts too, not
   // just the phase name.
   assert.deepEqual(final.position, { x: 0, y: 64, z: 0 });
@@ -431,7 +431,7 @@ test("operator setup keeps Person inert until it is explicitly confirmed", async
   const run = await runSkillValidation({
     config,
     embodiment: body,
-    skillId: "wait_safely",
+    skillId: "wait",
     parameters: { ticks: 40 },
     operatorSetup: true,
     confirmSetup: async (given) => {
@@ -449,7 +449,7 @@ test("operator setup keeps Person inert until it is explicitly confirmed", async
     "the measured run starts after setup, never during it",
   );
   assert.ok(info, "the operator is told where Person is standing");
-  assert.equal((info as unknown as OperatorSetupInfo).skillId, "wait_safely");
+  assert.equal((info as unknown as OperatorSetupInfo).skillId, "wait");
   assert.equal((info as unknown as OperatorSetupInfo).physicalHomeDistance, 10);
   for (const method of PHYSICAL)
     assert.ok(
@@ -465,7 +465,7 @@ test("a setup the operator does not confirm never runs the skill", async () => {
   const run = await runSkillValidation({
     config,
     embodiment: body,
-    skillId: "wait_safely",
+    skillId: "wait",
     operatorSetup: true,
     confirmSetup: async () => {
       throw new Error("operator walked away");
@@ -486,7 +486,7 @@ test("operator setup requested with no way to confirm it refuses to guess", asyn
   const run = await runSkillValidation({
     config,
     embodiment: world,
-    skillId: "wait_safely",
+    skillId: "wait",
     operatorSetup: true,
   });
   assert.equal(run.report.failure?.reason, "operator_setup_unavailable");
@@ -498,7 +498,7 @@ test("a setup that leaves Person invalid prevents the measured run", async () =>
   const run = await runSkillValidation({
     config,
     embodiment: world,
-    skillId: "wait_safely",
+    skillId: "wait",
     operatorSetup: true,
     confirmSetup: async () => {
       // Exactly the case the operator phase exists for: something happened to
@@ -519,7 +519,7 @@ test("a body that dies during setup refuses the measured run", async () => {
   const run = await runSkillValidation({
     config,
     embodiment: world,
-    skillId: "wait_safely",
+    skillId: "wait",
     operatorSetup: true,
     confirmSetup: async () => {
       world.setVitals({ health: 0 });
@@ -610,7 +610,7 @@ test("a disconnect during the skill is reported, not hidden", async () => {
   const run = await runSkillValidation({
     config,
     embodiment: body,
-    skillId: "wait_safely",
+    skillId: "wait",
     parameters: { ticks: 60 },
   });
 
@@ -641,7 +641,7 @@ test("a body that will not let go cannot hold the command open", async () => {
   const run = await runSkillValidation({
     config,
     embodiment: body,
-    skillId: "wait_safely",
+    skillId: "wait",
     parameters: { ticks: 40 },
     disconnectTimeoutMs: 200,
   });
@@ -661,7 +661,7 @@ test("a report that cannot be written is reported as such", async () => {
   const run = await runSkillValidation({
     config,
     embodiment: world,
-    skillId: "wait_safely",
+    skillId: "wait",
     parameters: { ticks: 40 },
   });
   assert.equal(run.reportPath, null);

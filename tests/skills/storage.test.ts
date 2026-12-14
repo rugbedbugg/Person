@@ -31,16 +31,16 @@ const STORAGE_WORLD = {
 
 test("placing an owned chest records provenance and enables deposit", async () => {
   const world = await harness({ world: STORAGE_WORLD });
-  const placed = await world.run("place_owned_chest");
+  const placed = await world.run("place_chest");
   assert.equal(placed.status, "SUCCESS", JSON.stringify(placed.reasonCodes));
   assert.equal(world.ledger.ownedStorage.length, 1);
   const record = world.ledger.ownedStorage[0];
   assert.ok(record);
   assert.equal(record.createdByPerson, "ada");
   assert.equal(record.worldId, "test-world");
-  assert.match(record.creationEvent, /^place_owned_chest@tick:/);
+  assert.match(record.creationEvent, /^place_chest@tick:/);
 
-  const deposited = await world.run("deposit_owned_storage", {
+  const deposited = await world.run("deposit", {
     category: "food",
     keep: 4,
   });
@@ -57,7 +57,7 @@ test("placing an owned chest records provenance and enables deposit", async () =
     8,
   );
 
-  const withdrawn = await world.run("withdraw_owned_storage", {
+  const withdrawn = await world.run("withdraw", {
     category: "food",
     amount: 2,
   });
@@ -70,7 +70,7 @@ test("placing an owned chest records provenance and enables deposit", async () =
 
 test("a pre-existing container can be looted but never deposited into", async () => {
   const world = await harness({ world: STORAGE_WORLD });
-  const looted = await world.run("loot_permitted_container", { amount: 3 });
+  const looted = await world.run("loot", { amount: 3 });
   assert.equal(looted.status, "SUCCESS", JSON.stringify(looted.reasonCodes));
   assert.ok(
     world.world.snapshot().inventory.some((item) => item.name === "apple"),
@@ -78,7 +78,7 @@ test("a pre-existing container can be looted but never deposited into", async ()
   );
 
   // There is no owned storage, so deposit has nothing legal to target.
-  const deposit = await world.run("deposit_owned_storage", {
+  const deposit = await world.run("deposit", {
     category: "any",
     keep: 0,
   });

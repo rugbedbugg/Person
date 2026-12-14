@@ -3,12 +3,7 @@ import type { PermissionGate } from "./permissions.ts";
 import { distance } from "#minecraft";
 
 export type EmergencyAction =
-  | "flee"
-  | "dig_in"
-  | "eat_to_target"
-  | "return_home"
-  | "restore_air"
-  | "cancel_skill";
+  "flee" | "dig_in" | "eat" | "return_home" | "restore_air" | "cancel_skill";
 
 export interface EmergencyAssessment {
   level: "L0" | "L1";
@@ -213,7 +208,7 @@ export class SafetyKernel {
       return {
         level: "L1",
         trigger: "critical_hunger",
-        action: "eat_to_target",
+        action: "eat",
         reasonCodes: ["food_below_critical", "edible_food_available"],
       };
     if (
@@ -224,7 +219,7 @@ export class SafetyKernel {
       return {
         level: "L1",
         trigger: "critical_health",
-        action: "eat_to_target",
+        action: "eat",
         reasonCodes: ["health_below_critical", "regeneration_requires_food"],
       };
     return null;

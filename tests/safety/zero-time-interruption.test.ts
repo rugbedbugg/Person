@@ -2,7 +2,7 @@
  * The zero-time livelock found in the R2 held-out D run, and what replaced it.
  *
  * An unseen skeleton sat between the kernel's contact range (7) and a second,
- * skill-local threshold (8). `wait_safely` refused to wait, the kernel did not
+ * skill-local threshold (8). `wait` refused to wait, the kernel did not
  * take over, the fixture clock did not move, and Person re-proposed the same
  * wait forever. Safety now has one definition, the kernel's; the fixture
  * moves on one tick after a zero-time interruption or zero-time failure under
@@ -87,7 +87,7 @@ function observe(bench: Harness): MinecraftObservation {
 }
 
 const SKILLS = [
-  ["wait_safely", { ticks: 20 }],
+  ["wait", { ticks: 20 }],
   ["look_around", {}],
 ] as const;
 
@@ -99,17 +99,17 @@ test("look_around: an unseen hostile at 7 blocks is preempted by the kernel", as
   assert.ok(result.reasonCodes.includes("immediate_threat"));
 });
 
-test("wait_safely: an unseen hostile at 7 blocks ends the wait, and the kernel takes the next act", async () => {
-  // wait_safely is an emergency skill, which the kernel does not preempt
+test("wait: an unseen hostile at 7 blocks ends the wait, and the kernel takes the next act", async () => {
+  // wait is an emergency skill, which the kernel does not preempt
   // mid-flight; it stops on the kernel's own definition of contact range, and
   // the kernel replaces whatever Person proposes next.
   const bench = await harness({ world });
   bench.world.spawn("zombie", behind(7));
-  const result = await bench.run("wait_safely", { ticks: 20 });
+  const result = await bench.run("wait", { ticks: 20 });
   assert.equal(result.status, "INTERRUPTED");
   assert.ok(result.reasonCodes.includes("threat_appeared"));
   const verdict = bench.validator.validate(
-    invocation("wait_safely"),
+    invocation("wait"),
     bench.world.snapshot(),
   );
   assert.equal(verdict.decision, "REPLACE");
@@ -156,7 +156,7 @@ for (const [skill, parameters] of SKILLS) {
 test("a wait that completes beside an unseen hostile says nothing about it", async () => {
   const bench = await harness({ world });
   bench.world.spawn("zombie", behind(16));
-  const result = await bench.run("wait_safely", { ticks: 20 });
+  const result = await bench.run("wait", { ticks: 20 });
   assert.equal(result.status, "SUCCESS");
   const said = JSON.stringify({
     reasonCodes: result.reasonCodes,
@@ -273,7 +273,7 @@ async function dispatchWith(
 
 test("the fixture world moves on after an attempt interrupted before any time passed", async () => {
   const bench = await harness({ world });
-  const { moved } = await dispatchWith(bench, "wait_safely", [
+  const { moved } = await dispatchWith(bench, "wait", [
     { status: "INTERRUPTED", elapsedTicks: 0 },
   ]);
   assert.equal(moved, 1);
@@ -287,7 +287,7 @@ test("Person's own zero-tick failures, successes and timed attempts do not move 
     { status: "INTERRUPTED", elapsedTicks: 5 },
   ] as const) {
     const bench = await harness({ world });
-    const result = await dispatchWith(bench, "wait_safely", [reply]);
+    const result = await dispatchWith(bench, "wait", [reply]);
     assert.equal(result.runtime, false);
     assert.equal(
       result.moved,
@@ -302,7 +302,7 @@ test("a kernel replacement that fails at 0 ticks moves the world one tick", asyn
   // flee, and flee finds no route that increases clearance.
   const bench = await harness({ world });
   bench.world.spawn("skeleton", behind(5));
-  const result = await dispatchWith(bench, "wait_safely", [
+  const result = await dispatchWith(bench, "wait", [
     { status: "FAILED", elapsedTicks: 0 },
   ]);
   assert.equal(result.decision, "REPLACE");
@@ -322,10 +322,10 @@ test("a preemption whose emergency skill does not succeed at 0 ticks moves the w
 });
 
 test("runtime control means replacement or preemption, not an emergency-type skill", async () => {
-  // wait_safely is an emergency skill; Person proposing it in a calm world is
+  // wait is an emergency skill; Person proposing it in a calm world is
   // still Person's decision.
   const bench = await harness({ world });
-  const result = await dispatchWith(bench, "wait_safely", [
+  const result = await dispatchWith(bench, "wait", [
     { status: "FAILED", elapsedTicks: 0 },
   ]);
   assert.equal(result.decision, "ACCEPT");
@@ -347,8 +347,8 @@ function decision(overrides: Partial<DecisionRecord> = {}): DecisionRecord {
   return {
     tick: 100,
     goalId: "goal_maintain_reserves",
-    requestedSkill: "deposit_owned_storage",
-    executedSkill: "deposit_owned_storage",
+    requestedSkill: "deposit",
+    executedSkill: "deposit",
     validation: "ACCEPT",
     status: "FAILED",
     requestedSkillStatus: "FAILED",
@@ -383,7 +383,7 @@ test("the stall detector resets on progress, success, or any difference", () => 
 test("an idle wait beside an unseen hostile never repeats at one tick, and the kernel still takes over", async () => {
   const { report } = await runEpisode({
     world: { ...world, entities: [{ name: "zombie", position: behind(8) }] },
-    cognitionCommand: [NODE, SCRIPTED, "wait_safely", "--ticks=20"],
+    cognitionCommand: [NODE, SCRIPTED, "wait", "--ticks=20"],
     maxDecisions: 8,
   });
   const ticks = report.decisions.map((d) => d.tick);
@@ -402,7 +402,7 @@ test("the original held-out D world no longer freezes at its skeleton", async ()
   // Regression only. Held-out D stays INVALID for R2; this run is not evidence.
   const { report } = await runEpisode({
     worldFile: "fixtures/worlds/benchmarks/heldout/d-setback.json",
-    cognitionCommand: [NODE, SCRIPTED, "wait_safely", "--ticks=600"],
+    cognitionCommand: [NODE, SCRIPTED, "wait", "--ticks=600"],
     maxDecisions: 40,
   });
   assert.notEqual(report.reason, "runtime_livelock");
@@ -420,7 +420,7 @@ test("an episode that repeats one zero-time failure ends as a runtime livelock",
   // and, proposed again, finds the world exactly as it was.
   const { report } = await runEpisode({
     world,
-    cognitionCommand: [NODE, SCRIPTED, "deposit_owned_storage"],
+    cognitionCommand: [NODE, SCRIPTED, "deposit"],
     maxDecisions: 40,
   });
   assert.equal(report.reason, "runtime_livelock");

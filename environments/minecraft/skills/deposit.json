@@ -1,5 +1,5 @@
 {
-  "id": "deposit_owned_storage",
+  "id": "deposit",
   "version": 1,
   "category": "storage",
   "summary": "Deposit surplus items into a chest that Person placed itself.",
@@ -42,7 +42,7 @@
     "container_full",
     "timed_out"
   ],
-  "requiredPermissions": ["deposit_owned_storage"],
+  "requiredPermissions": ["deposit"],
   "costLimits": {
     "maxTicks": 1200,
     "maxDistance": 8,

@@ -43,7 +43,7 @@ const argv = [
   "--config",
   configFile,
   "--skill",
-  mode === "unknown" ? "definitely_not_a_skill" : "wait_safely",
+  mode === "unknown" ? "definitely_not_a_skill" : "wait",
   ...(mode === "operator-setup" || mode === "operator-abandoned"
     ? ["--operator-setup"]
     : []),

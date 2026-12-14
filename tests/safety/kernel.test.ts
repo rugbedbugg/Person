@@ -112,7 +112,7 @@ test("a hostile swarm on open ground runs instead of digging", async () => {
   assert.ok(verdict.reasonCodes.includes("no_refuge_ground"));
 });
 
-test("critical hunger with food available replaces with eat_to_target", async () => {
+test("critical hunger with food available replaces with eat", async () => {
   const bench = await harness({
     world: { ...world, inventory: [{ name: "cooked_beef", count: 2 }] },
   });
@@ -122,7 +122,7 @@ test("critical hunger with food available replaces with eat_to_target", async ()
     bench.world.snapshot(),
   );
   assert.equal(verdict.decision, "REPLACE");
-  assert.equal(verdict.executedSkill, "eat_to_target");
+  assert.equal(verdict.executedSkill, "eat");
   assert.ok(verdict.reasonCodes.includes("critical_hunger"));
 });
 

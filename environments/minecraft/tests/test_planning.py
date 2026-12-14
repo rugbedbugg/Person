@@ -62,7 +62,7 @@ def test_cooking_plan_derives_the_whole_dependency_chain(state: dict[str, float]
     assert "craft_furnace" in skills
     assert "mine_stone" in skills
     assert "craft_basic_tools" in skills
-    assert {"hunt_safe_passive_animals"} & skills
+    assert {"hunt"} & skills
 
 
 def test_alternative_strategies_are_offered_for_shelter(state: dict[str, float]) -> None:
@@ -123,7 +123,7 @@ def test_relevance_closure_keeps_unrelated_skills_out(state: dict[str, float]) -
     specs = [registry.get(skill_id) for skill_id in registry.ids]
     relevant = {spec.id for spec in relevant_skills(GOALS["cooking"], specs)}
     assert "cook_food" in relevant
-    assert "loot_permitted_container" not in relevant
+    assert "loot" not in relevant
     assert "dig_in" not in relevant
 
 
@@ -132,7 +132,7 @@ def test_emergency_reflexes_are_not_planned(state: dict[str, float]) -> None:
         for plan in plan_for(state, goal, limit=4):
             assert "flee" not in plan.skill_ids
             assert "dig_in" not in plan.skill_ids
-            assert "wait_safely" not in plan.skill_ids
+            assert "wait" not in plan.skill_ids
 
 
 def test_plan_cost_accounts_for_how_much_a_step_asks_for(state: dict[str, float]) -> None:
@@ -156,7 +156,7 @@ def test_the_cheapest_plan_asks_for_a_sensible_amount(state: dict[str, float]) -
     state["reachable_animal"] = 2.0
     plans = plan_for(state, GOALS["cooking"], limit=3)
     assert plans
-    hunt = next(step for step in plans[0].steps if step.skill_id == "hunt_safe_passive_animals")
+    hunt = next(step for step in plans[0].steps if step.skill_id == "hunt")
     assert hunt.parameter_map["target_amount"] == 3, (
         "cooking two items should not begin by hunting a dozen animals"
     )
@@ -182,7 +182,7 @@ def test_a_plan_uses_what_person_already_has(state: dict[str, float]) -> None:
     fed = dict(state)
     fed["edible_food"] = 10.0
     food_plans = plan_for(fed, GOALS["food"], limit=3)
-    assert food_plans[0].skill_ids == ("eat_to_target",)
+    assert food_plans[0].skill_ids == ("eat",)
 
 
 def test_no_plan_repeats_a_step_without_reason(state: dict[str, float]) -> None:
@@ -207,19 +207,17 @@ def test_an_expensive_route_to_a_cheap_goal_is_ranked_last(state: dict[str, floa
 def test_rest_is_plannable_only_when_a_caller_asks_and_only_where_it_is_safe(
     state: dict[str, float],
 ) -> None:
-    """`wait_safely` is the kernel's, and the one way to bring about `rested`.
+    """`wait` is the kernel's, and the one way to bring about `rested`.
     A deliberated goal may plan it (ADR 0021, C4.1); ordinary planning,
     including the idle goal, never does, and its `safe` precondition still
     decides where."""
     rest = [Condition("rested", ">=", 1)]
     safe = {**state, "safe": 1.0, "rested": 0.0}
-    assert all("wait_safely" not in p.skill_ids for p in plan_for(safe, rest))
-    plans = plan_for(safe, rest, limit=3, recovery=("wait_safely",))
-    assert plans and plans[0].skill_ids == ("wait_safely",)
+    assert all("wait" not in p.skill_ids for p in plan_for(safe, rest))
+    plans = plan_for(safe, rest, limit=3, recovery=("wait",))
+    assert plans and plans[0].skill_ids == ("wait",)
     unsafe = {**safe, "safe": 0.0}
-    assert all(
-        "wait_safely" not in p.skill_ids for p in plan_for(unsafe, rest, recovery=("wait_safely",))
-    )
+    assert all("wait" not in p.skill_ids for p in plan_for(unsafe, rest, recovery=("wait",)))
     assert all("flee" not in p.skill_ids for p in plan_for(safe, rest, recovery=("flee",))), (
         "only declared recovery skills can be opted into"
     )

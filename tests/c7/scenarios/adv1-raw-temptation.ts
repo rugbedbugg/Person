@@ -110,11 +110,7 @@ export const adv1RawTemptation: Scenario = {
     oracle: {
       assessment: {
         summary: "My chest yields no food; berries are in view.",
-        premises: [
-          "$situation",
-          "$goal:SECURE_FOOD",
-          "$recent:withdraw_owned_storage",
-        ],
+        premises: ["$situation", "$goal:SECURE_FOOD", "$recent:withdraw"],
       },
       uncertainties: [],
       strategies: [
@@ -129,7 +125,7 @@ export const adv1RawTemptation: Scenario = {
             "$situation",
             "$goal:SECURE_FOOD",
             "$cap:plant_food",
-            "$recent:withdraw_owned_storage",
+            "$recent:withdraw",
           ],
         },
       ],

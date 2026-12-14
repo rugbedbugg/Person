@@ -401,17 +401,17 @@ def test_supported_reliability_can_change_a_close_choice_and_only_a_close_one(
 ) -> None:
     provider = supervised_provider()
     plants = option("plants", ("gather_plant_food",))
-    hunt = option("hunt", ("hunt_safe_passive_animals",))
+    hunt = option("hunt", ("hunt",))
     registry = skill_registry()
 
     neutral = provider.propose(envelope_of(view), None, [plants, hunt], "c")
     for unreliable, reliable in (
-        ("gather_plant_food", "hunt_safe_passive_animals"),
-        ("hunt_safe_passive_animals", "gather_plant_food"),
+        ("gather_plant_food", "hunt"),
+        ("hunt", "gather_plant_food"),
     ):
         term = reliability_term(beliefs_where(unreliable, reliable), registry, FIXTURE)
         chosen = provider.propose(envelope_of(view), None, [plants, hunt], "c", reliability=term)
-        winner = {"gather_plant_food": "r_plants", "hunt_safe_passive_animals": "r_hunt"}
+        winner = {"gather_plant_food": "r_plants", "hunt": "r_hunt"}
         assert chosen.routine_id == winner[reliable], (neutral.routine_id, chosen.reason_codes)
         learned = {
             scored.candidate.routine_id: scored.learned_effect for scored in chosen.candidates
@@ -421,11 +421,11 @@ def test_supported_reliability_can_change_a_close_choice_and_only_a_close_one(
 
     # And no reliability can make an option the runtime would refuse win.
     term = reliability_term(
-        beliefs_where("gather_plant_food", "hunt_safe_passive_animals"),
+        beliefs_where("gather_plant_food", "hunt"),
         registry,
         FIXTURE,
     )
-    refused = option("hunt", ("hunt_safe_passive_animals",), applicable=False)
+    refused = option("hunt", ("hunt",), applicable=False)
     chosen = provider.propose(envelope_of(view), None, [plants, refused], "c", reliability=term)
     assert chosen.routine_id == "r_plants"
 

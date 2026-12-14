@@ -45,7 +45,7 @@ class Goal:
     affect_bias: float = 0.0
     #: How the planner may pursue it (ADR 0021/0022): `ordinary`, or
     #: `recovery` for a temporary remedy goal from a deliberation or a habit,
-    #: which may also use the planner's recovery operators (`wait_safely`).
+    #: which may also use the planner's recovery operators (`wait`).
     planning_profile: str = "ordinary"
 
     def as_message(self) -> dict[str, Any]:

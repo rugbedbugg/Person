@@ -56,7 +56,7 @@ test("return_home arrives, which the operator can check and Person cannot observ
 });
 
 test("an effect an observation cannot carry is not counted as a failure", async () => {
-  // wait_safely promises `rested`, which is a record that something transient
+  // wait promises `rested`, which is a record that something transient
   // happened rather than anything about the world. The right answer is "not
   // observable", and calling it a mismatch would make every successful wait
   // look like a broken contract.
@@ -66,7 +66,7 @@ test("an effect an observation cannot carry is not counted as a failure", async 
   const run = await runSkillValidation({
     config,
     embodiment: world,
-    skillId: "wait_safely",
+    skillId: "wait",
     parameters: { ticks: 40 },
     cwd: REPOSITORY,
   });

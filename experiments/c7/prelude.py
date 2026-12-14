@@ -217,7 +217,7 @@ def home_and_away(
     for _ in range(12):
         asked = life.observe()
         if asked is not None:
-            life.outcome(asked, "eat_to_target")
+            life.outcome(asked, "eat")
             break
     else:
         raise RuntimeError("Person never acted at the far place")

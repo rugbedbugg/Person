@@ -33,8 +33,8 @@ def candidate(
     return RoutineCandidate(
         routine_id=f"r_{name}",
         name=name,
-        steps=("gather_plant_food", "eat_to_target"),
-        step_labels=("gather_plant_food", "eat_to_target"),
+        steps=("gather_plant_food", "eat"),
+        step_labels=("gather_plant_food", "eat"),
         risk=risk,
         cost=cost,
         ticks=ticks,

@@ -198,7 +198,7 @@ test("a divergence is located at the first decision that differs", () => {
     executedSkill: skill,
     status: "SUCCESS",
   });
-  const a = [entry("look"), entry("eat_to_target")];
+  const a = [entry("look"), entry("eat")];
   assert.equal(compareTraces(1, a, a).firstDifference, -1);
   assert.equal(
     compareTraces(1, a, [entry("look"), entry("flee")]).firstDifference,

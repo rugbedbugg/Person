@@ -134,7 +134,7 @@ test(
     // wood has looked and not found it, Person stops looking.
     const looks = skills.filter((skill) => skill === "look").length;
     assert.ok(looks <= started.length * LOOK_BUDGET, `${looks} looks`);
-    assert.equal(skills.at(-1), "wait_safely", skills.join(", "));
+    assert.equal(skills.at(-1), "wait", skills.join(", "));
     assert.ok(!/absent|none_exist|not_exist/i.test(JSON.stringify(report)));
   },
 );

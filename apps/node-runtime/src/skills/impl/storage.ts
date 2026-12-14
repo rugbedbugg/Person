@@ -72,7 +72,7 @@ export const placeOwnedChest: SkillImplementation = async (context) => {
   await context.embodiment.place(site, "chest");
   const record = context.ledger.recordStorage(
     site,
-    `place_owned_chest@tick:${context.snapshot().tick}`,
+    `place_chest@tick:${context.snapshot().tick}`,
     context.snapshot().dimension,
   );
   context.embodiment.registerOwnedStorage(site, record.storageId);
@@ -254,10 +254,10 @@ export const lootPermittedContainer: SkillImplementation = async (context) => {
 };
 
 export const storageSkills: Record<string, SkillImplementation> = {
-  place_owned_chest: placeOwnedChest,
-  deposit_owned_storage: depositOwnedStorage,
-  withdraw_owned_storage: withdrawOwnedStorage,
-  loot_permitted_container: lootPermittedContainer,
+  place_chest: placeOwnedChest,
+  deposit: depositOwnedStorage,
+  withdraw: withdrawOwnedStorage,
+  loot: lootPermittedContainer,
 };
 
 export type { Position };

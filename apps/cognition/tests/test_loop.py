@@ -178,7 +178,7 @@ def test_the_loop_walks_a_routine_step_by_step(tmp_path: Path, observation: dict
     _, _, second = harness.observe(after)
     assert second["routineId"] == first["routineId"]
     assert second["routineStepIndex"] == 1
-    assert second["skillId"] == "eat_to_target"
+    assert second["skillId"] == "eat"
 
 
 def test_a_completed_routine_is_recorded_as_evidence(
@@ -193,7 +193,7 @@ def test_a_completed_routine_is_recorded_as_evidence(
         if invocation["skillId"] == "gather_plant_food":
             document["payload"]["inventory"]["items"].append({"name": "sweet_berries", "count": 6})
             document["payload"]["inventory"]["categories"]["food"] = 6
-        if invocation["skillId"] == "eat_to_target":
+        if invocation["skillId"] == "eat":
             document["payload"]["vitals"]["food"] = 20
     events = [event.type for event in EventJournal(tmp_path / "journal").read()]
     assert "routine_selected" in events

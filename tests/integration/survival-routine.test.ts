@@ -41,26 +41,26 @@ test("a complete survival routine runs end to end against the fixture", async ()
 
   // Person starts hungry, so the first thing any sensible order does is eat.
   await step("gather_plant_food", { target_amount: 6, max_distance: 48 });
-  await step("eat_to_target", { target_food: 18 });
+  await step("eat", { target_food: 18 });
   await step("gather_wood", { target_amount: 32, max_distance: 48 });
   await step("craft_basic_tools");
   await step("mine_stone", { target_amount: 12, max_distance: 48 });
-  await step("hunt_safe_passive_animals", {
+  await step("hunt", {
     target_amount: 2,
     max_distance: 32,
   });
   await step("return_home", { max_distance: 128 });
   await step("craft_furnace");
   await step("cook_food", { target_amount: 2 });
-  await step("eat_to_target", { target_food: 18 });
+  await step("eat", { target_food: 18 });
   await step("build_basic_shelter");
   await step("craft_chest");
-  await step("place_owned_chest");
-  const deposited = await step("deposit_owned_storage", {
+  await step("place_chest");
+  const deposited = await step("deposit", {
     category: "any",
     keep: 2,
   });
-  const withdrawn = await step("withdraw_owned_storage", {
+  const withdrawn = await step("withdraw", {
     category: "any",
     amount: 1,
   });
@@ -127,7 +127,7 @@ test("emergency skills work when the situation calls for them", async () => {
   assert.ok(refuge.effects.includes("refuge_dug"));
 
   bench.world.despawnHostiles();
-  const waited = await bench.run("wait_safely", { ticks: 60 });
+  const waited = await bench.run("wait", { ticks: 60 });
   assert.equal(waited.status, "SUCCESS", JSON.stringify(waited.reasonCodes));
   assert.ok(waited.evidenceKinds.includes("elapsed_ticks"));
 });
@@ -158,7 +158,7 @@ test("waiting is interrupted when a hostile turns up", async () => {
       ],
     },
   });
-  const waited = await bench.run("wait_safely", { ticks: 600 });
+  const waited = await bench.run("wait", { ticks: 600 });
   assert.equal(waited.status, "INTERRUPTED");
   assert.ok(waited.reasonCodes.includes("threat_appeared"));
 });

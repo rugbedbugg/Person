@@ -14,7 +14,7 @@
       "tick": 0,
       "goalId": "goal_secure_food",
       "goalType": "SECURE_FOOD",
-      "routineId": "r_4b48ef885aff609a",
+      "routineId": "r_e7d9c4daa6c1a650",
       "requestedSkill": "gather_plant_food",
       "requestedParameters": {
         "max_distance": 48,
@@ -28,13 +28,13 @@
       "tick": 52,
       "goalId": "goal_secure_food",
       "goalType": "SECURE_FOOD",
-      "routineId": "r_4b48ef885aff609a",
-      "requestedSkill": "eat_to_target",
+      "routineId": "r_e7d9c4daa6c1a650",
+      "requestedSkill": "eat",
       "requestedParameters": {
         "target_food": 18
       },
       "validation": "ACCEPT",
-      "executedSkill": "eat_to_target",
+      "executedSkill": "eat",
       "status": "SUCCESS"
     },
     {
@@ -157,12 +157,12 @@
       "goalId": "goal_project_1",
       "goalType": "ESTABLISH_STORAGE",
       "routineId": "r_idle_wait",
-      "requestedSkill": "wait_safely",
+      "requestedSkill": "wait",
       "requestedParameters": {
         "ticks": 600
       },
       "validation": "ACCEPT",
-      "executedSkill": "wait_safely",
+      "executedSkill": "wait",
       "status": "SUCCESS"
     },
     {
@@ -235,12 +235,12 @@
       "goalId": "goal_project_1",
       "goalType": "ESTABLISH_STORAGE",
       "routineId": "r_idle_wait",
-      "requestedSkill": "wait_safely",
+      "requestedSkill": "wait",
       "requestedParameters": {
         "ticks": 600
       },
       "validation": "ACCEPT",
-      "executedSkill": "wait_safely",
+      "executedSkill": "wait",
       "status": "SUCCESS"
     },
     {
@@ -365,12 +365,12 @@
       "goalId": "goal_project_2",
       "goalType": "SECURE_FOOD",
       "routineId": "r_idle_wait",
-      "requestedSkill": "wait_safely",
+      "requestedSkill": "wait",
       "requestedParameters": {
         "ticks": 600
       },
       "validation": "ACCEPT",
-      "executedSkill": "wait_safely",
+      "executedSkill": "wait",
       "status": "SUCCESS"
     },
     {
@@ -430,12 +430,12 @@
       "goalId": "goal_project_2",
       "goalType": "SECURE_FOOD",
       "routineId": "r_idle_wait",
-      "requestedSkill": "wait_safely",
+      "requestedSkill": "wait",
       "requestedParameters": {
         "ticks": 600
       },
       "validation": "ACCEPT",
-      "executedSkill": "wait_safely",
+      "executedSkill": "wait",
       "status": "SUCCESS"
     },
     {
@@ -508,25 +508,25 @@
       "goalId": "goal_project_2",
       "goalType": "SECURE_FOOD",
       "routineId": "r_idle_wait",
-      "requestedSkill": "wait_safely",
+      "requestedSkill": "wait",
       "requestedParameters": {
         "ticks": 600
       },
       "validation": "ACCEPT",
-      "executedSkill": "wait_safely",
+      "executedSkill": "wait",
       "status": "SUCCESS"
     },
     {
       "tick": 3432,
       "goalId": "goal_secure_food",
       "goalType": "SECURE_FOOD",
-      "routineId": "r_f602666d56b2db49",
-      "requestedSkill": "eat_to_target",
+      "routineId": "r_405c8c8a7f5249b7",
+      "requestedSkill": "eat",
       "requestedParameters": {
         "target_food": 18
       },
       "validation": "ACCEPT",
-      "executedSkill": "eat_to_target",
+      "executedSkill": "eat",
       "status": "SUCCESS"
     },
     {
@@ -573,12 +573,12 @@
       "goalId": "goal_project_2",
       "goalType": "SECURE_FOOD",
       "routineId": "r_idle_wait",
-      "requestedSkill": "wait_safely",
+      "requestedSkill": "wait",
       "requestedParameters": {
         "ticks": 600
       },
       "validation": "ACCEPT",
-      "executedSkill": "wait_safely",
+      "executedSkill": "wait",
       "status": "SUCCESS"
     },
     {
@@ -638,12 +638,12 @@
       "goalId": "goal_establish_storage",
       "goalType": "ESTABLISH_STORAGE",
       "routineId": "r_idle_wait",
-      "requestedSkill": "wait_safely",
+      "requestedSkill": "wait",
       "requestedParameters": {
         "ticks": 600
       },
       "validation": "ACCEPT",
-      "executedSkill": "wait_safely",
+      "executedSkill": "wait",
       "status": "SUCCESS"
     },
     {
@@ -663,7 +663,7 @@
       "tick": 4680,
       "goalId": "goal_secure_food",
       "goalType": "SECURE_FOOD",
-      "routineId": "r_4b48ef885aff609a",
+      "routineId": "r_e7d9c4daa6c1a650",
       "requestedSkill": "gather_plant_food",
       "requestedParameters": {
         "max_distance": 48,
@@ -677,13 +677,13 @@
       "tick": 4732,
       "goalId": "goal_secure_food",
       "goalType": "SECURE_FOOD",
-      "routineId": "r_4b48ef885aff609a",
-      "requestedSkill": "eat_to_target",
+      "routineId": "r_e7d9c4daa6c1a650",
+      "requestedSkill": "eat",
       "requestedParameters": {
         "target_food": 18
       },
       "validation": "ACCEPT",
-      "executedSkill": "eat_to_target",
+      "executedSkill": "eat",
       "status": "SUCCESS"
     },
     {
@@ -755,7 +755,7 @@
       "tick": 4806,
       "goalId": "goal_establish_storage",
       "goalType": "ESTABLISH_STORAGE",
-      "routineId": "r_2b5a9b51e79473b7",
+      "routineId": "r_6ed8d647384b93cc",
       "requestedSkill": "gather_wood",
       "requestedParameters": {
         "max_distance": 48,
@@ -769,7 +769,7 @@
       "tick": 4950,
       "goalId": "goal_establish_storage",
       "goalType": "ESTABLISH_STORAGE",
-      "routineId": "r_2b5a9b51e79473b7",
+      "routineId": "r_6ed8d647384b93cc",
       "requestedSkill": "craft_chest",
       "requestedParameters": {},
       "validation": "ACCEPT",
@@ -780,7 +780,7 @@
       "tick": 4988,
       "goalId": "goal_establish_storage",
       "goalType": "ESTABLISH_STORAGE",
-      "routineId": "r_2b5a9b51e79473b7",
+      "routineId": "r_6ed8d647384b93cc",
       "requestedSkill": "return_home",
       "requestedParameters": {
         "max_distance": 128
@@ -793,7 +793,7 @@
       "tick": 5012,
       "goalId": "goal_establish_storage",
       "goalType": "ESTABLISH_STORAGE",
-      "routineId": "r_d105c3cf2914d45b",
+      "routineId": "r_ff1cdd902fe0dee8",
       "requestedSkill": "return_home",
       "requestedParameters": {
         "max_distance": 128
@@ -806,67 +806,67 @@
       "tick": 5012,
       "goalId": "goal_establish_storage",
       "goalType": "ESTABLISH_STORAGE",
-      "routineId": "r_d105c3cf2914d45b",
-      "requestedSkill": "place_owned_chest",
+      "routineId": "r_ff1cdd902fe0dee8",
+      "requestedSkill": "place_chest",
       "requestedParameters": {},
       "validation": "ACCEPT",
-      "executedSkill": "place_owned_chest",
+      "executedSkill": "place_chest",
       "status": "SUCCESS"
     },
     {
       "tick": 5018,
       "goalId": "goal_maintain_reserves",
       "goalType": "MAINTAIN_RESERVES",
-      "routineId": "r_b4ea0c59f3659a0d",
-      "requestedSkill": "deposit_owned_storage",
+      "routineId": "r_365e05b83d6554da",
+      "requestedSkill": "deposit",
       "requestedParameters": {
         "category": "any",
         "keep": 8
       },
       "validation": "ACCEPT",
-      "executedSkill": "deposit_owned_storage",
+      "executedSkill": "deposit",
       "status": "SUCCESS"
     },
     {
       "tick": 5028,
       "goalId": "goal_maintain_reserves",
       "goalType": "MAINTAIN_RESERVES",
-      "routineId": "r_b4ea0c59f3659a0d",
-      "requestedSkill": "deposit_owned_storage",
+      "routineId": "r_365e05b83d6554da",
+      "requestedSkill": "deposit",
       "requestedParameters": {
         "category": "any",
         "keep": 8
       },
       "validation": "ACCEPT",
-      "executedSkill": "deposit_owned_storage",
+      "executedSkill": "deposit",
       "status": "FAILED"
     },
     {
       "tick": 5028,
       "goalId": "goal_maintain_reserves",
       "goalType": "MAINTAIN_RESERVES",
-      "routineId": "r_b4ea0c59f3659a0d",
-      "requestedSkill": "deposit_owned_storage",
+      "routineId": "r_365e05b83d6554da",
+      "requestedSkill": "deposit",
       "requestedParameters": {
         "category": "any",
         "keep": 8
       },
       "validation": "ACCEPT",
-      "executedSkill": "deposit_owned_storage",
+      "executedSkill": "deposit",
       "status": "FAILED"
     },
     {
       "tick": 5028,
       "goalId": "goal_maintain_reserves",
       "goalType": "MAINTAIN_RESERVES",
-      "routineId": "r_b4ea0c59f3659a0d",
-      "requestedSkill": "deposit_owned_storage",
+      "routineId": "r_365e05b83d6554da",
+      "requestedSkill": "deposit",
       "requestedParameters": {
         "category": "any",
         "keep": 8
       },
       "validation": "ACCEPT",
-      "executedSkill": "deposit_owned_storage",
+      "executedSkill": "deposit",
       "status": "FAILED"
     },
     {
@@ -874,12 +874,12 @@
       "goalId": "goal_maintain_reserves",
       "goalType": "MAINTAIN_RESERVES",
       "routineId": "r_idle_wait",
-      "requestedSkill": "wait_safely",
+      "requestedSkill": "wait",
       "requestedParameters": {
         "ticks": 600
       },
       "validation": "ACCEPT",
-      "executedSkill": "wait_safely",
+      "executedSkill": "wait",
       "status": "SUCCESS"
     },
     {
@@ -887,12 +887,12 @@
       "goalId": "goal_maintain_reserves",
       "goalType": "MAINTAIN_RESERVES",
       "routineId": "r_idle_wait",
-      "requestedSkill": "wait_safely",
+      "requestedSkill": "wait",
       "requestedParameters": {
         "ticks": 600
       },
       "validation": "ACCEPT",
-      "executedSkill": "wait_safely",
+      "executedSkill": "wait",
       "status": "SUCCESS"
     }
   ],

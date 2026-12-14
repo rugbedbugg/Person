@@ -73,12 +73,11 @@ test(
           "Person should recognise it is hungry",
         );
         assert.ok(
-          executed.includes("gather_plant_food") ||
-            executed.includes("hunt_safe_passive_animals"),
+          executed.includes("gather_plant_food") || executed.includes("hunt"),
           `food was never gathered: ${executed.join(", ")}`,
         );
         assert.ok(
-          executed.includes("eat_to_target"),
+          executed.includes("eat"),
           "Person should eat what it gathered",
         );
         assert.ok(

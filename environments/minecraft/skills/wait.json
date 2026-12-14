@@ -1,5 +1,5 @@
 {
-  "id": "wait_safely",
+  "id": "wait",
   "version": 1,
   "category": "emergency",
   "summary": "Hold position inside a verified safe place until the wait budget elapses.",

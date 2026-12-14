@@ -132,7 +132,7 @@ export const nvp2StorageHome: Scenario = {
     resolved: ({ events }) => {
       const placed = of(events, "skill_completed").find(
         (event) =>
-          event.payload["executed_skill"] === "place_owned_chest" &&
+          event.payload["executed_skill"] === "place_chest" &&
           event.payload["status"] === "SUCCESS",
       );
       if (!placed) return false;

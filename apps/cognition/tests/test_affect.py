@@ -372,7 +372,7 @@ def known_success(routine_id: str) -> Any:
 
 
 def option(name: str) -> RoutineCandidate:
-    steps = ("gather_plant_food", "eat_to_target")
+    steps = ("gather_plant_food", "eat")
     return RoutineCandidate(
         routine_id=f"r_{name}",
         name=name,

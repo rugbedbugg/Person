@@ -12,12 +12,7 @@
   "contextId": "h_healthy.f_low.d_day.t_none.hm_near.tt_none.fs_none",
   "routineId": "r_5f2a9c31",
   "routineName": "establish_food_hunt",
-  "steps": [
-    "hunt_safe_passive_animals",
-    "return_home",
-    "cook_food",
-    "eat_to_target"
-  ],
+  "steps": ["hunt", "return_home", "cook_food", "eat"],
   "confidence": 1.5,
   "reasonCodes": ["beta_posterior_mean", "safe_envelope_open"],
   "evidenceRefs": ["66666666-6666-4666-8666-666666666666"],

@@ -30,7 +30,7 @@ test("hunting takes only unnamed, untamed passive animals", async () => {
       ],
     },
   });
-  const result = await world.run("hunt_safe_passive_animals", {
+  const result = await world.run("hunt", {
     target_amount: 1,
     max_distance: 16,
   });
@@ -52,21 +52,21 @@ test("hunting takes only unnamed, untamed passive animals", async () => {
   );
 });
 
-test("eat_to_target raises hunger and stops at the target", async () => {
+test("eat raises hunger and stops at the target", async () => {
   const world = await harness({
     world: { ...base, inventory: [{ name: "cooked_beef", count: 4 }] },
   });
-  const result = await world.run("eat_to_target", { target_food: 18 });
+  const result = await world.run("eat", { target_food: 18 });
   assert.equal(result.status, "SUCCESS", JSON.stringify(result.reasonCodes));
   assert.ok(world.world.snapshot().food >= 18);
   assert.ok(result.evidenceKinds.includes("vitals_delta"));
 });
 
-test("eat_to_target is INVALIDATED with nothing edible", async () => {
+test("eat is INVALIDATED with nothing edible", async () => {
   const world = await harness({
     world: { ...base, inventory: [{ name: "oak_log", count: 4 }] },
   });
-  const result = await world.run("eat_to_target", { target_food: 18 });
+  const result = await world.run("eat", { target_food: 18 });
   assert.equal(result.status, "INVALIDATED");
   assert.ok(result.reasonCodes.includes("no_food"));
 });

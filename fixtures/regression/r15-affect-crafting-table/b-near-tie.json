@@ -25,7 +25,7 @@
       "tick": 150,
       "goalId": "goal_project_1",
       "goalType": "ESTABLISH_STORAGE",
-      "routineId": "r_0a5353238abca291",
+      "routineId": "r_182c652a15ede122",
       "requestedSkill": "gather_wood",
       "requestedParameters": {
         "max_distance": 48,
@@ -155,19 +155,19 @@
       "goalId": "goal_establish_tools",
       "goalType": "ESTABLISH_TOOLS",
       "routineId": "r_idle_wait",
-      "requestedSkill": "wait_safely",
+      "requestedSkill": "wait",
       "requestedParameters": {
         "ticks": 600
       },
       "validation": "ACCEPT",
-      "executedSkill": "wait_safely",
+      "executedSkill": "wait",
       "status": "SUCCESS"
     },
     {
       "tick": 910,
       "goalId": "goal_project_1",
       "goalType": "ESTABLISH_STORAGE",
-      "routineId": "r_0a5353238abca291",
+      "routineId": "r_182c652a15ede122",
       "requestedSkill": "gather_wood",
       "requestedParameters": {
         "max_distance": 48,
@@ -192,7 +192,7 @@
       "tick": 1054,
       "goalId": "goal_project_1",
       "goalType": "ESTABLISH_STORAGE",
-      "routineId": "r_0a5353238abca291",
+      "routineId": "r_182c652a15ede122",
       "requestedSkill": "gather_wood",
       "requestedParameters": {
         "max_distance": 48,
@@ -217,7 +217,7 @@
       "tick": 1198,
       "goalId": "goal_project_1",
       "goalType": "ESTABLISH_STORAGE",
-      "routineId": "r_0a5353238abca291",
+      "routineId": "r_182c652a15ede122",
       "requestedSkill": "gather_wood",
       "requestedParameters": {
         "max_distance": 48,
@@ -242,7 +242,7 @@
       "tick": 1342,
       "goalId": "goal_project_1",
       "goalType": "ESTABLISH_STORAGE",
-      "routineId": "r_0a5353238abca291",
+      "routineId": "r_182c652a15ede122",
       "requestedSkill": "gather_wood",
       "requestedParameters": {
         "max_distance": 48,
@@ -267,7 +267,7 @@
       "tick": 1486,
       "goalId": "goal_project_1",
       "goalType": "ESTABLISH_STORAGE",
-      "routineId": "r_0a5353238abca291",
+      "routineId": "r_182c652a15ede122",
       "requestedSkill": "gather_wood",
       "requestedParameters": {
         "max_distance": 48,
@@ -292,7 +292,7 @@
       "tick": 1630,
       "goalId": "goal_project_1",
       "goalType": "ESTABLISH_STORAGE",
-      "routineId": "r_0a5353238abca291",
+      "routineId": "r_182c652a15ede122",
       "requestedSkill": "gather_wood",
       "requestedParameters": {
         "max_distance": 48,
@@ -317,7 +317,7 @@
       "tick": 1774,
       "goalId": "goal_project_1",
       "goalType": "ESTABLISH_STORAGE",
-      "routineId": "r_0a5353238abca291",
+      "routineId": "r_182c652a15ede122",
       "requestedSkill": "gather_wood",
       "requestedParameters": {
         "max_distance": 48,
@@ -342,7 +342,7 @@
       "tick": 1918,
       "goalId": "goal_project_1",
       "goalType": "ESTABLISH_STORAGE",
-      "routineId": "r_0a5353238abca291",
+      "routineId": "r_182c652a15ede122",
       "requestedSkill": "gather_wood",
       "requestedParameters": {
         "max_distance": 48,
@@ -367,7 +367,7 @@
       "tick": 2062,
       "goalId": "goal_project_1",
       "goalType": "ESTABLISH_STORAGE",
-      "routineId": "r_0a5353238abca291",
+      "routineId": "r_182c652a15ede122",
       "requestedSkill": "gather_wood",
       "requestedParameters": {
         "max_distance": 48,
@@ -392,7 +392,7 @@
       "tick": 2206,
       "goalId": "goal_project_1",
       "goalType": "ESTABLISH_STORAGE",
-      "routineId": "r_0a5353238abca291",
+      "routineId": "r_182c652a15ede122",
       "requestedSkill": "gather_wood",
       "requestedParameters": {
         "max_distance": 48,
@@ -417,7 +417,7 @@
       "tick": 2350,
       "goalId": "goal_project_1",
       "goalType": "ESTABLISH_STORAGE",
-      "routineId": "r_0a5353238abca291",
+      "routineId": "r_182c652a15ede122",
       "requestedSkill": "gather_wood",
       "requestedParameters": {
         "max_distance": 48,
@@ -442,7 +442,7 @@
       "tick": 2494,
       "goalId": "goal_project_1",
       "goalType": "ESTABLISH_STORAGE",
-      "routineId": "r_0a5353238abca291",
+      "routineId": "r_182c652a15ede122",
       "requestedSkill": "gather_wood",
       "requestedParameters": {
         "max_distance": 48,
@@ -467,7 +467,7 @@
       "tick": 2638,
       "goalId": "goal_project_1",
       "goalType": "ESTABLISH_STORAGE",
-      "routineId": "r_0a5353238abca291",
+      "routineId": "r_182c652a15ede122",
       "requestedSkill": "gather_wood",
       "requestedParameters": {
         "max_distance": 48,
@@ -492,7 +492,7 @@
       "tick": 2782,
       "goalId": "goal_project_1",
       "goalType": "ESTABLISH_STORAGE",
-      "routineId": "r_0a5353238abca291",
+      "routineId": "r_182c652a15ede122",
       "requestedSkill": "gather_wood",
       "requestedParameters": {
         "max_distance": 48,
@@ -517,7 +517,7 @@
       "tick": 2926,
       "goalId": "goal_project_1",
       "goalType": "ESTABLISH_STORAGE",
-      "routineId": "r_0a5353238abca291",
+      "routineId": "r_182c652a15ede122",
       "requestedSkill": "gather_wood",
       "requestedParameters": {
         "max_distance": 48,
@@ -542,7 +542,7 @@
       "tick": 3070,
       "goalId": "goal_project_1",
       "goalType": "ESTABLISH_STORAGE",
-      "routineId": "r_0a5353238abca291",
+      "routineId": "r_182c652a15ede122",
       "requestedSkill": "gather_wood",
       "requestedParameters": {
         "max_distance": 48,
@@ -567,7 +567,7 @@
       "tick": 3214,
       "goalId": "goal_project_1",
       "goalType": "ESTABLISH_STORAGE",
-      "routineId": "r_0a5353238abca291",
+      "routineId": "r_182c652a15ede122",
       "requestedSkill": "gather_wood",
       "requestedParameters": {
         "max_distance": 48,
@@ -592,7 +592,7 @@
       "tick": 3358,
       "goalId": "goal_project_1",
       "goalType": "ESTABLISH_STORAGE",
-      "routineId": "r_0a5353238abca291",
+      "routineId": "r_182c652a15ede122",
       "requestedSkill": "gather_wood",
       "requestedParameters": {
         "max_distance": 48,
@@ -617,7 +617,7 @@
       "tick": 3502,
       "goalId": "goal_project_1",
       "goalType": "ESTABLISH_STORAGE",
-      "routineId": "r_0a5353238abca291",
+      "routineId": "r_182c652a15ede122",
       "requestedSkill": "gather_wood",
       "requestedParameters": {
         "max_distance": 48,
@@ -642,7 +642,7 @@
       "tick": 3646,
       "goalId": "goal_project_1",
       "goalType": "ESTABLISH_STORAGE",
-      "routineId": "r_0a5353238abca291",
+      "routineId": "r_182c652a15ede122",
       "requestedSkill": "gather_wood",
       "requestedParameters": {
         "max_distance": 48,
@@ -667,7 +667,7 @@
       "tick": 3790,
       "goalId": "goal_project_1",
       "goalType": "ESTABLISH_STORAGE",
-      "routineId": "r_0a5353238abca291",
+      "routineId": "r_182c652a15ede122",
       "requestedSkill": "gather_wood",
       "requestedParameters": {
         "max_distance": 48,
@@ -692,7 +692,7 @@
       "tick": 3934,
       "goalId": "goal_project_1",
       "goalType": "ESTABLISH_STORAGE",
-      "routineId": "r_0a5353238abca291",
+      "routineId": "r_182c652a15ede122",
       "requestedSkill": "gather_wood",
       "requestedParameters": {
         "max_distance": 48,
@@ -706,7 +706,7 @@
       "tick": 4030,
       "goalId": "goal_secure_food",
       "goalType": "SECURE_FOOD",
-      "routineId": "r_d61e839da7d4054c",
+      "routineId": "r_009c000471288d5f",
       "requestedSkill": "craft_chest",
       "requestedParameters": {},
       "validation": "ACCEPT",
@@ -717,53 +717,53 @@
       "tick": 4052,
       "goalId": "goal_secure_food",
       "goalType": "SECURE_FOOD",
-      "routineId": "r_d61e839da7d4054c",
-      "requestedSkill": "place_owned_chest",
+      "routineId": "r_009c000471288d5f",
+      "requestedSkill": "place_chest",
       "requestedParameters": {},
       "validation": "ACCEPT",
-      "executedSkill": "place_owned_chest",
+      "executedSkill": "place_chest",
       "status": "SUCCESS"
     },
     {
       "tick": 4058,
       "goalId": "goal_secure_food",
       "goalType": "SECURE_FOOD",
-      "routineId": "r_d61e839da7d4054c",
-      "requestedSkill": "withdraw_owned_storage",
+      "routineId": "r_009c000471288d5f",
+      "requestedSkill": "withdraw",
       "requestedParameters": {
         "amount": 4,
         "category": "food"
       },
       "validation": "ACCEPT",
-      "executedSkill": "withdraw_owned_storage",
+      "executedSkill": "withdraw",
       "status": "FAILED"
     },
     {
       "tick": 4062,
       "goalId": "goal_secure_food",
       "goalType": "SECURE_FOOD",
-      "routineId": "r_f193d5b300cadb94",
-      "requestedSkill": "withdraw_owned_storage",
+      "routineId": "r_2a0dd195980fef19",
+      "requestedSkill": "withdraw",
       "requestedParameters": {
         "amount": 4,
         "category": "food"
       },
       "validation": "ACCEPT",
-      "executedSkill": "withdraw_owned_storage",
+      "executedSkill": "withdraw",
       "status": "FAILED"
     },
     {
       "tick": 4066,
       "goalId": "goal_secure_food",
       "goalType": "SECURE_FOOD",
-      "routineId": "r_f193d5b300cadb94",
-      "requestedSkill": "withdraw_owned_storage",
+      "routineId": "r_2a0dd195980fef19",
+      "requestedSkill": "withdraw",
       "requestedParameters": {
         "amount": 4,
         "category": "food"
       },
       "validation": "ACCEPT",
-      "executedSkill": "withdraw_owned_storage",
+      "executedSkill": "withdraw",
       "status": "FAILED"
     },
     {
@@ -781,14 +781,14 @@
       "tick": 4118,
       "goalId": "goal_maintain_reserves",
       "goalType": "MAINTAIN_RESERVES",
-      "routineId": "r_b4ea0c59f3659a0d",
-      "requestedSkill": "deposit_owned_storage",
+      "routineId": "r_365e05b83d6554da",
+      "requestedSkill": "deposit",
       "requestedParameters": {
         "category": "any",
         "keep": 8
       },
       "validation": "ACCEPT",
-      "executedSkill": "deposit_owned_storage",
+      "executedSkill": "deposit",
       "status": "SUCCESS"
     },
     {
@@ -900,26 +900,26 @@
       "goalId": "goal_project_2",
       "goalType": "SECURE_FOOD",
       "routineId": "r_idle_wait",
-      "requestedSkill": "wait_safely",
+      "requestedSkill": "wait",
       "requestedParameters": {
         "ticks": 600
       },
       "validation": "ACCEPT",
-      "executedSkill": "wait_safely",
+      "executedSkill": "wait",
       "status": "SUCCESS"
     },
     {
       "tick": 4744,
       "goalId": "goal_maintain_reserves",
       "goalType": "MAINTAIN_RESERVES",
-      "routineId": "r_b4ea0c59f3659a0d",
-      "requestedSkill": "deposit_owned_storage",
+      "routineId": "r_365e05b83d6554da",
+      "requestedSkill": "deposit",
       "requestedParameters": {
         "category": "any",
         "keep": 8
       },
       "validation": "ACCEPT",
-      "executedSkill": "deposit_owned_storage",
+      "executedSkill": "deposit",
       "status": "FAILED"
     },
     {
@@ -953,40 +953,40 @@
       "goalId": "goal_project_2",
       "goalType": "SECURE_FOOD",
       "routineId": "r_idle_wait",
-      "requestedSkill": "wait_safely",
+      "requestedSkill": "wait",
       "requestedParameters": {
         "ticks": 600
       },
       "validation": "ACCEPT",
-      "executedSkill": "wait_safely",
+      "executedSkill": "wait",
       "status": "SUCCESS"
     },
     {
       "tick": 5348,
       "goalId": "goal_maintain_reserves",
       "goalType": "MAINTAIN_RESERVES",
-      "routineId": "r_b4ea0c59f3659a0d",
-      "requestedSkill": "deposit_owned_storage",
+      "routineId": "r_365e05b83d6554da",
+      "requestedSkill": "deposit",
       "requestedParameters": {
         "category": "any",
         "keep": 8
       },
       "validation": "ACCEPT",
-      "executedSkill": "deposit_owned_storage",
+      "executedSkill": "deposit",
       "status": "FAILED"
     },
     {
       "tick": 5348,
       "goalId": "goal_maintain_reserves",
       "goalType": "MAINTAIN_RESERVES",
-      "routineId": "r_b4ea0c59f3659a0d",
-      "requestedSkill": "deposit_owned_storage",
+      "routineId": "r_365e05b83d6554da",
+      "requestedSkill": "deposit",
       "requestedParameters": {
         "category": "any",
         "keep": 8
       },
       "validation": "ACCEPT",
-      "executedSkill": "deposit_owned_storage",
+      "executedSkill": "deposit",
       "status": "FAILED"
     },
     {
@@ -994,12 +994,12 @@
       "goalId": "goal_maintain_reserves",
       "goalType": "MAINTAIN_RESERVES",
       "routineId": "r_idle_wait",
-      "requestedSkill": "wait_safely",
+      "requestedSkill": "wait",
       "requestedParameters": {
         "ticks": 600
       },
       "validation": "ACCEPT",
-      "executedSkill": "wait_safely",
+      "executedSkill": "wait",
       "status": "SUCCESS"
     },
     {
@@ -1007,12 +1007,12 @@
       "goalId": "goal_maintain_reserves",
       "goalType": "MAINTAIN_RESERVES",
       "routineId": "r_idle_wait",
-      "requestedSkill": "wait_safely",
+      "requestedSkill": "wait",
       "requestedParameters": {
         "ticks": 600
       },
       "validation": "ACCEPT",
-      "executedSkill": "wait_safely",
+      "executedSkill": "wait",
       "status": "SUCCESS"
     }
   ],

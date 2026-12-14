@@ -1,5 +1,5 @@
 {
-  "id": "place_owned_chest",
+  "id": "place_chest",
   "version": 1,
   "category": "storage",
   "summary": "Place a Person-owned chest next to the active home and record its provenance.",

@@ -15,8 +15,8 @@
     "build",
     "hunt_passive_animal",
     "place_owned_storage",
-    "deposit_owned_storage",
-    "withdraw_owned_storage",
+    "deposit",
+    "withdraw",
     "withdraw_existing_container",
     "emergency_dig",
     "craft",
@@ -132,12 +132,12 @@
     ]
   },
   "planning": {
-    "plannableEmergency": ["eat_to_target", "return_home"],
-    "recovery": ["wait_safely"]
+    "plannableEmergency": ["eat", "return_home"],
+    "recovery": ["wait"]
   },
-  "unremarkable": ["look", "look_around", "wait_safely"],
+  "unremarkable": ["look", "look_around", "wait"],
   "roles": {
-    "idle": "wait_safely",
+    "idle": "wait",
     "look": "look",
     "buildsHome": "build_basic_shelter",
     "goesHome": "return_home"

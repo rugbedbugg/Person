@@ -1,5 +1,5 @@
 {
-  "id": "hunt_safe_passive_animals",
+  "id": "hunt",
   "version": 1,
   "category": "food",
   "summary": "Take raw food from unnamed, untamed passive animals only.",

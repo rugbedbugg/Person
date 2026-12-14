@@ -413,7 +413,7 @@ export const emergencySkills: Record<string, SkillImplementation> = {
   flee,
   restore_air: restoreAir,
   dig_in: digIn,
-  wait_safely: waitSafely,
+  wait: waitSafely,
   return_home: returnHome,
 };
 

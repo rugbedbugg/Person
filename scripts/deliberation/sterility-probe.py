@@ -63,7 +63,7 @@ def context(note: str, *, facts: tuple[str, ...] = ("rested", "safe"), effect: s
         goals=[{"goal_type": "MAINTAIN_RESERVES", "priority": 10.0, "active": True}],
         projects=[],
         recent=[],
-        capabilities=[Capability("wait_safely", "Wait in place while safe.", (effect,))],
+        capabilities=[Capability("wait", "Wait in place while safe.", (effect,))],
         vocabulary={
             "goal_types": ("MAINTAIN_RESERVES", "SECURE_FOOD"),
             "project_kinds": (),

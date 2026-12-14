@@ -1,5 +1,5 @@
 {
-  "id": "eat_to_target",
+  "id": "eat",
   "version": 1,
   "category": "food",
   "summary": "Eat edible food until the hunger target is reached or food runs out.",

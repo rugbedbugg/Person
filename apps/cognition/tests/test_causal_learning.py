@@ -461,9 +461,9 @@ def test_an_experiment_uses_only_a_capability_person_has_and_spends_nothing() ->
     assert plan.intervention == "gather_plant_food" and plan.variable == "weather"
     assert plan.trials_per_arm == TRIALS_PER_ARM and plan.max_attempts == MAX_ATTEMPTS
     # Nothing that uses materials up, nothing risky, nothing an emergency.
-    eating = replace(admitted(), intervention="eat_to_target")
+    eating = replace(admitted(), intervention="eat")
     assert design(eating, registry) is None
-    hunting = replace(admitted(), intervention="hunt_safe_passive_animals")
+    hunting = replace(admitted(), intervention="hunt")
     assert design(hunting, registry) is None, "riskier than the limit"
     fleeing = replace(admitted(), intervention="flee")
     assert design(fleeing, registry) is None
@@ -592,7 +592,7 @@ class HiddenWorld:
                 status, reasons = "FAILED", ["no_yield"]
             else:
                 self.berries += 6
-        elif skill == "eat_to_target":
+        elif skill == "eat":
             eaten = min(self.berries, 4)
             self.berries -= eaten
             self.food = min(20.0, self.food + 2 * eaten)
@@ -977,7 +977,7 @@ def test_a_supported_hypothesis_can_change_a_close_choice_when_its_condition_hol
     view = calm_view()
     # A close choice: berries ahead by a hair.
     plants = option("plants", ("gather_plant_food",), risk=0.19)
-    hunt = option("hunt", ("hunt_safe_passive_animals",))
+    hunt = option("hunt", ("hunt",))
     book = supported_book()
     neutral = policy.propose(envelope_of(view), None, [plants, hunt], "c")
     assert neutral.routine_id == "r_plants", "without the belief, berries win the tie"
@@ -994,7 +994,7 @@ def test_a_supported_hypothesis_can_change_a_close_choice_when_its_condition_hol
     assert all(c.hypothesis_effect == 0 for c in clear.candidates)
     assert clear.routine_id == neutral.routine_id
     # It cannot make a refused option win, nor create one.
-    refused = option("hunt", ("hunt_safe_passive_animals",), applicable=False)
+    refused = option("hunt", ("hunt",), applicable=False)
     chosen = policy.propose(
         envelope_of(view), None, [plants, refused], "c", hypotheses=hypothesis_term(book, RAIN)
     )

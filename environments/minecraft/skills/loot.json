@@ -1,5 +1,5 @@
 {
-  "id": "loot_permitted_container",
+  "id": "loot",
   "version": 1,
   "category": "storage",
   "summary": "Withdraw from a pre-existing container that configuration explicitly permits. Never deposits.",

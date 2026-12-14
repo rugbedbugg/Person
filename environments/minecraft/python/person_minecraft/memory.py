@@ -30,7 +30,7 @@ RESOURCE_SUBJECTS: Mapping[str, str] = {
 
 #: Skills whose routine success is not an experience worth keeping. Their
 #: failures, and anything the runtime did instead of them, still are.
-UNREMARKABLE_SKILLS: frozenset[str] = frozenset({"look", "look_around", "wait_safely"})
+UNREMARKABLE_SKILLS: frozenset[str] = frozenset({"look", "look_around", "wait"})
 
 #: What a skill category is about, for remembering having done it.
 CATEGORY_SUBJECTS: Mapping[str, tuple[str, ...]] = {

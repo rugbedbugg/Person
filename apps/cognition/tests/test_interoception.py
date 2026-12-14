@@ -276,7 +276,7 @@ def test_one_act_that_completes_several_goals_is_one_appraisal(
 ) -> None:
     harness = with_home(tmp_path, two_goals)
     _, policy, invocation = harness.observe(at(two_goals, 120))
-    harness.loop.handle(outcome(invocation, policy, "place_owned_chest"))
+    harness.loop.handle(outcome(invocation, policy, "place_chest"))
     stored = at(two_goals, 140)
     stored["payload"]["home"]["ownedStorage"] = [{"storageId": "storage_a", "contents": []}]
     before = len(records(tmp_path, "affect_appraised"))

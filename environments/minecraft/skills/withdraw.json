@@ -1,5 +1,5 @@
 {
-  "id": "withdraw_owned_storage",
+  "id": "withdraw",
   "version": 1,
   "category": "storage",
   "summary": "Withdraw items from a chest that Person placed itself.",
@@ -41,7 +41,7 @@
     "inventory_full",
     "timed_out"
   ],
-  "requiredPermissions": ["withdraw_owned_storage"],
+  "requiredPermissions": ["withdraw"],
   "costLimits": {
     "maxTicks": 1200,
     "maxDistance": 16,

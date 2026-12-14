@@ -149,7 +149,7 @@ const REST = {
       goal_type: "MAINTAIN_RESERVES",
       project_kind: null,
       desired: [{ fact: "rested", direction: "achieve" }],
-      // wait_safely is the planner's, not a capability the model is offered.
+      // wait is the planner's, not a capability the model is offered.
       expected: [],
       capability_refs: [],
       premises: ["$situation", "$goal:ESTABLISH_TOOLS", "$recent:gather_wood"],

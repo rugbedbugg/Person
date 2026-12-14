@@ -130,7 +130,7 @@ export const rf1Food: Scenario = {
             "$situation",
             "$goal:SECURE_FOOD",
             "$mem:perceived",
-            "$recent:withdraw_owned_storage",
+            "$recent:withdraw",
           ],
         },
       ],
