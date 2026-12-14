@@ -1107,6 +1107,23 @@ export class MineflayerEmbodiment extends EventEmitter implements Embodiment {
       if (reference.name === "crafting_table" || reference.name === "chest")
         continue;
 
+      // Step clear if the avatar's hitbox overlaps the block being placed;
+      // Minecraft rejects placements intersecting the player's own bounding box.
+      const feet = bot.entity.position;
+      if (
+        Math.abs(feet.x - (position.x + 0.5)) < 0.85 &&
+        Math.abs(feet.z - (position.z + 0.5)) < 0.85 &&
+        feet.y >= position.y - 1.8 &&
+        feet.y <= position.y + 1.0
+      ) {
+        const away = {
+          x: position.x + (feet.x >= position.x + 0.5 ? 1 : -1),
+          y: Math.floor(feet.y),
+          z: position.z + (feet.z >= position.z + 0.5 ? 1 : -1),
+        };
+        if (!this.#guard || this.#guard.canEnter(away))
+          await this.moveTo(away, { range: 0, maxTicks: 60 }).catch(() => {});
+      }
       await bot.equip(stack, "hand");
       await bot.placeBlock(reference, new Vec3(-dx, -dy, -dz));
       for (let attempt = 0; attempt < 4; attempt++) {
@@ -1465,6 +1482,10 @@ export class MineflayerEmbodiment extends EventEmitter implements Embodiment {
 
   registerOwnedStorage(position: Position, storageId: string): void {
     this.#ownedStorage.set(positionKey(position), storageId);
+    this.#placed.add(positionKey(position));
+  }
+
+  registerPlacedBlock(position: Position): void {
     this.#placed.add(positionKey(position));
   }
 }

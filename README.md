@@ -44,9 +44,13 @@ Untracked historical evidence dumps, superseded regression snapshots, duplicate 
 
 Completed and integrated the C7B cognitive-backend evaluation suite (`RF-1` to `RF-3`, `NVP-1` to `NVP-3`, `ER-1`, `ADV-1`) with hazard fleeing, sealed-shelter doorway recovery and single-table crafting fixes. All 8 scenarios pass solvability preflight (negative System-1 failure and grounded oracle resolution). **TESTED IN FIXTURE**.
 
+### 2026-12-14: Full skill library live validation (`24/24` skills)
+
+Validated all 24 skills in the Minecraft 1.16.1 skill library live through `person skill-test` on a local headless server. Exposed and fixed four live-only defects: hydrating owned storage and placed workstation provenance from `PlacementLedger` across restarts, skipping furnaces in `loot_permitted_container`, chasing fleeing passive animals between melee swings and stepping clear of a target block's hitbox before placing. **LIVE-VALIDATED IN MINECRAFT** (`24/24` skills).
+
 ## Open Frontiers
 
-- 21 of 24 skills remain unvalidated live in Minecraft.
+- Multi-day autonomous survival episodes and canonical founding of Ada (`person-000`) remain **PLANNED**.
 - Semantic and autobiographical memory, consolidation and knowledge promotion remain **PLANNED**.
 - Social perception, bounded communication, multi-Person simulation and civilization experiments remain **PLANNED**.
 

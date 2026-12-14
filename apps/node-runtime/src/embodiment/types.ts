@@ -269,4 +269,6 @@ export interface Embodiment {
   ascend?(options: { maxTicks: number }): Promise<void>;
   /** Registers a Person-placed container so its provenance is tracked. */
   registerOwnedStorage(position: Position, storageId: string): void;
+  /** Registers a Person-placed block or workstation restored from the ledger. */
+  registerPlacedBlock?(position: Position): void;
 }

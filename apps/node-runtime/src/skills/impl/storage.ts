@@ -209,7 +209,10 @@ export const lootPermittedContainer: SkillImplementation = async (context) => {
   const origin = context.snapshot().position;
   const candidates = context
     .snapshot()
-    .containers.filter((container) => container.storageId === null)
+    .containers.filter(
+      (container) =>
+        container.storageId === null && container.kind !== "furnace",
+    )
     .filter((container) => context.permissions.mayWithdraw(container).allowed)
     .sort(
       (a, b) => distance(origin, a.position) - distance(origin, b.position),

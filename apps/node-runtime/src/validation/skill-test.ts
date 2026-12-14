@@ -287,6 +287,26 @@ export async function runSkillValidation(
     identity.personId,
     config.world.home,
   );
+  for (const record of ledger.ownedStorage)
+    options.embodiment.registerOwnedStorage(record.position, record.storageId);
+  if (options.embodiment.registerPlacedBlock) {
+    for (const key of ledger.placedBlocks) {
+      const [x, y, z] = key.split(",").map(Number);
+      if (
+        x !== undefined &&
+        y !== undefined &&
+        z !== undefined &&
+        Number.isFinite(x) &&
+        Number.isFinite(y) &&
+        Number.isFinite(z)
+      )
+        options.embodiment.registerPlacedBlock({ x, y, z });
+    }
+    if (ledger.furnacePosition)
+      options.embodiment.registerPlacedBlock(ledger.furnacePosition);
+    if (ledger.craftingTablePosition)
+      options.embodiment.registerPlacedBlock(ledger.craftingTablePosition);
+  }
   const runner = new SkillRunner({
     embodiment: options.embodiment,
     permissions,

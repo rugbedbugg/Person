@@ -129,6 +129,26 @@ export class PersonRuntime {
       this.identity.personId,
       options.config.world.home,
     );
+    for (const record of this.ledger.ownedStorage)
+      this.#embodiment.registerOwnedStorage(record.position, record.storageId);
+    if (this.#embodiment.registerPlacedBlock) {
+      for (const key of this.ledger.placedBlocks) {
+        const [x, y, z] = key.split(",").map(Number);
+        if (
+          x !== undefined &&
+          y !== undefined &&
+          z !== undefined &&
+          Number.isFinite(x) &&
+          Number.isFinite(y) &&
+          Number.isFinite(z)
+        )
+          this.#embodiment.registerPlacedBlock({ x, y, z });
+      }
+      if (this.ledger.furnacePosition)
+        this.#embodiment.registerPlacedBlock(this.ledger.furnacePosition);
+      if (this.ledger.craftingTablePosition)
+        this.#embodiment.registerPlacedBlock(this.ledger.craftingTablePosition);
+    }
     const areas = new ProtectedAreas(options.config);
     this.permissions = new PermissionGate(options.config, areas);
     this.kernel = new SafetyKernel(this.permissions);

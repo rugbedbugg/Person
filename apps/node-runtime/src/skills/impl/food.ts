@@ -63,15 +63,26 @@ export const huntSafePassiveAnimals: SkillImplementation = async (context) => {
           "INVALIDATED",
           verdict.reason,
         );
-      const lastSeen: Position = { ...live.position };
+      let lastSeen: Position = { ...live.position };
       for (let swing = 0; swing < 12; swing++) {
         context.checkpoint();
-        if (
-          !context
+        const current = context
+          .snapshot()
+          .entities.find((e) => e.entityId === animal.entityId);
+        if (!current) break;
+        lastSeen = { ...current.position };
+        if (distance(context.snapshot().position, current.position) > 3) {
+          await context.embodiment.moveTo(current.position, {
+            range: 2,
+            maxTicks: 80,
+          });
+          context.checkpoint();
+          const chased = context
             .snapshot()
-            .entities.some((e) => e.entityId === animal.entityId)
-        )
-          break;
+            .entities.find((e) => e.entityId === animal.entityId);
+          if (!chased) break;
+          lastSeen = { ...chased.position };
+        }
         await context.embodiment.attack(animal.entityId);
       }
       if (

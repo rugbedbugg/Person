@@ -135,6 +135,12 @@ export function instrument(embodiment: Embodiment): {
       : {}),
     registerOwnedStorage: (position: Position, storageId: string): void =>
       embodiment.registerOwnedStorage(position, storageId),
+    ...(embodiment.registerPlacedBlock
+      ? {
+          registerPlacedBlock: (position: Position): void =>
+            embodiment.registerPlacedBlock!(position),
+        }
+      : {}),
   };
 
   return {
