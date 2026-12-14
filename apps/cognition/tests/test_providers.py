@@ -23,7 +23,9 @@ from person_cognition.deliberation.providers import (
     BudgetExhausted,
     CallBudget,
     ClaudeCodeModel,
+    CliModel,
     CodexModel,
+    OpenAICompatibleModel,
 )
 from person_cognition.deliberation.sterile import Credential, Sandbox, SterilityError, self_check
 
@@ -464,3 +466,187 @@ def test_without_bubblewrap_no_sterile_backend_runs(
     monkeypatch.setattr(sterile_module.shutil, "which", lambda name: None)
     with pytest.raises(SterilityError, match="bubblewrap"):
         claude(tmp_path, credential).deliberate("I", "C", timeout_s=10)
+
+
+# ------------------------------------------- vendor-neutral HTTP and CLI
+
+
+def test_http_backend_sends_structured_request_and_tracks_tokens(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    seen: list[tuple[dict[str, Any], dict[str, str]]] = []
+    monkeypatch.setenv("TEST_MODEL_TOKEN", "secret-token")
+    backend = OpenAICompatibleModel(
+        model="demo-model",
+        endpoint="http://127.0.0.1:9999/v1/chat/completions",
+        api_key_env="TEST_MODEL_TOKEN",
+        budget=CallBudget(2),
+        quarantine=tmp_path / "quarantine",
+    )
+
+    def fake_post(payload: dict[str, Any], headers: dict[str, str]) -> tuple[int, str]:
+        seen.append((payload, headers))
+        body = {
+            "choices": [{"message": {"content": json.dumps(ANSWER)}}],
+            "usage": {"prompt_tokens": 120, "completion_tokens": 35},
+        }
+        return 200, json.dumps(body)
+
+    monkeypatch.setattr(backend, "_post", fake_post)
+    response = backend.deliberate("INSTRUCTION", "CONTEXT", timeout_s=30)
+    assert response.status == "answered"
+    assert response.provider == "http"
+    assert response.provider_owned_harness is False
+    assert response.text is not None and json.loads(response.text) == ANSWER
+    assert response.input_tokens == 120 and response.output_tokens == 35
+    assert seen[0][1]["Authorization"] == "Bearer secret-token"
+    assert "response_format" in seen[0][0]
+    assert "tools" not in seen[0][0]
+
+
+def test_http_backend_falls_back_when_response_format_is_unsupported(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    payloads: list[dict[str, Any]] = []
+    backend = OpenAICompatibleModel(
+        model="demo-model",
+        endpoint="http://127.0.0.1:9999/v1/chat/completions",
+        budget=CallBudget(2),
+        quarantine=tmp_path / "quarantine",
+    )
+
+    def fake_post(payload: dict[str, Any], headers: dict[str, str]) -> tuple[int, str]:
+        payloads.append(payload)
+        if "response_format" in payload:
+            return 400, '{"error":"response_format json_schema unsupported"}'
+        return 200, json.dumps({"choices": [{"message": {"content": json.dumps(ANSWER)}}]})
+
+    monkeypatch.setattr(backend, "_post", fake_post)
+    response = backend.deliberate("I", "C", timeout_s=30)
+    assert response.status == "answered"
+    assert len(payloads) == 2 and "response_format" not in payloads[1]
+
+
+def test_http_backend_rejects_tool_calls_as_sterility_failure(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    backend = OpenAICompatibleModel(
+        model="demo-model",
+        endpoint="http://127.0.0.1:9999/v1/chat/completions",
+        budget=CallBudget(2),
+        quarantine=tmp_path / "quarantine",
+    )
+    monkeypatch.setattr(
+        backend,
+        "_post",
+        lambda payload, headers: (
+            200,
+            json.dumps(
+                {
+                    "choices": [
+                        {
+                            "message": {
+                                "content": "",
+                                "tool_calls": [{"id": "1", "function": {"name": "shell"}}],
+                            }
+                        }
+                    ]
+                }
+            ),
+        ),
+    )
+    with pytest.raises(SterilityFailure):
+        backend.deliberate("I", "C", timeout_s=30)
+    assert backend.disabled == "tool_used"
+
+
+def test_http_backend_reports_missing_key_and_quota(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    monkeypatch.delenv("MISSING_KEY_ENV", raising=False)
+    missing = OpenAICompatibleModel(
+        model="demo-model",
+        endpoint="http://127.0.0.1:9999/v1/chat/completions",
+        api_key_env="MISSING_KEY_ENV",
+        budget=CallBudget(2),
+        quarantine=tmp_path / "quarantine",
+    )
+    assert missing.deliberate("I", "C", timeout_s=10).reason == "authentication"
+
+    limited = OpenAICompatibleModel(
+        model="demo-model",
+        endpoint="http://127.0.0.1:9999/v1/chat/completions",
+        budget=CallBudget(2),
+        quarantine=tmp_path / "quarantine",
+    )
+    monkeypatch.setattr(limited, "_post", lambda p, h: (429, "rate limit exceeded"))
+    assert limited.deliberate("I", "C", timeout_s=10).reason == "quota"
+
+
+def test_cli_backend_parses_stream_json_and_uses_empty_workdir(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    recorded: list[tuple[list[str], Path, str | None]] = []
+    backend = CliModel(
+        model="demo-cli-model",
+        command=("mock-cli", "--output-format", "stream-json"),
+        prompt_flag="-p",
+        budget=CallBudget(2),
+        quarantine=tmp_path / "quarantine",
+    )
+    stream = lines(
+        {"event": "init", "init": {"model": "demo-cli-model", "tools": []}},
+        {"event": "step_update", "step_update": {"step_type": "user_input"}},
+        {"event": "step_update", "step_update": {"step_type": "agent_response"}},
+        {"event": "step_update", "step_update": {"step_type": "finish"}},
+        {
+            "event": "result",
+            "result": {
+                "status": "SUCCESS",
+                "structured_output": ANSWER,
+                "usage": {"input_tokens": 300, "output_tokens": 45},
+            },
+        },
+    )
+
+    def fake_run(
+        argv: list[str], *, cwd: Path, stdin: str | None
+    ) -> subprocess.CompletedProcess[str]:
+        assert list(cwd.iterdir()) == [], "cli workdir must start empty"
+        recorded.append((list(argv), cwd, stdin))
+        return subprocess.CompletedProcess(argv, 0, stream, "")
+
+    monkeypatch.setattr(backend, "_run_subprocess", fake_run)
+    response = backend.deliberate("INSTRUCTION", "CONTEXT", timeout_s=30)
+    assert response.status == "answered"
+    assert response.provider == "cli"
+    assert response.text is not None and json.loads(response.text) == ANSWER
+    assert response.input_tokens == 300 and response.output_tokens == 45
+    assert recorded[0][2] is None
+    assert "-p" in recorded[0][0] and "--model" in recorded[0][0]
+    assert not recorded[0][1].exists(), "temporary workdir must be cleaned up"
+
+
+def test_cli_backend_fails_sterility_when_tool_step_executes(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    backend = CliModel(
+        model="demo-cli-model",
+        command=("mock-cli", "--output-format", "stream-json"),
+        budget=CallBudget(2),
+        quarantine=tmp_path / "quarantine",
+    )
+    stream = lines(
+        {"event": "step_update", "step_update": {"step_type": "user_input"}},
+        {"event": "step_update", "step_update": {"step_type": "tool_call"}},
+        {"event": "result", "result": {"status": "SUCCESS", "structured_output": ANSWER}},
+    )
+    monkeypatch.setattr(
+        backend,
+        "_run_subprocess",
+        lambda argv, cwd, stdin: subprocess.CompletedProcess(argv, 0, stream, ""),
+    )
+    with pytest.raises(SterilityFailure):
+        backend.deliberate("I", "C", timeout_s=30)
+    assert backend.disabled == "tool_used_tool_call"
+    assert list((tmp_path / "quarantine").iterdir())

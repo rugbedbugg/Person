@@ -158,6 +158,50 @@ def test_a_version_2_configuration_is_still_read_never_rewritten() -> None:
     assert legacy.read_bytes() == before
 
 
+def test_core_schema_deliberation_backends_are_vendor_neutral(tmp_path: Path) -> None:
+    core = json.loads(
+        (REPOSITORY / "packages/config/schema/person-config.schema.json").read_text("utf-8")
+    )
+    text = json.dumps(core).lower()
+    for vendor in ("openai", "anthropic", "claude", "google", "gemini", "codex", "agy"):
+        assert vendor not in text, f"the core configuration schema names vendor {vendor}"
+
+    for block in (
+        {
+            "mode": "active",
+            "backend": "http",
+            "model": "local-model",
+            "endpoint": "http://127.0.0.1:11434/v1/chat/completions",
+            "apiKeyEnv": "LLM_API_KEY",
+            "maxCalls": 4,
+            "timeoutSeconds": 60,
+            "synchronous": True,
+        },
+        {
+            "mode": "active",
+            "backend": "cli",
+            "model": "test-model",
+            "command": ["my-cli", "--output-format", "stream-json"],
+            "outputFormat": "stream-json",
+            "modelFlag": "--model",
+            "schemaFlag": "--json-schema",
+            "promptFlag": "-p",
+            "maxCalls": 2,
+            "timeoutSeconds": 90,
+            "synchronous": True,
+        },
+    ):
+        document = tomllib.loads((REPOSITORY / "examples/fixture.toml").read_text(encoding="utf-8"))
+        document["deliberation"] = block
+        document["runtime"]["outputDirectory"] = str(tmp_path)
+        path = tmp_path / f"{block['backend']}.json"
+        path.write_text(json.dumps(document), encoding="utf-8")
+        loaded = load_cognition_settings(path)
+        assert loaded.deliberation_backend == block["backend"]
+        assert loaded.deliberation_model == block["model"]
+        assert loaded.deliberation_synchronous is True
+
+
 def test_cognition_fails_closed_on_another_environment_or_body() -> None:
     settings = load_cognition_settings(REPOSITORY / "examples/fixture.toml")
     with pytest.raises(ConfigError, match="embodiment"):

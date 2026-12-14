@@ -151,12 +151,69 @@
           "enum": ["off", "record_only", "active"]
         },
         "backend": {
-          "enum": ["scripted"],
-          "description": "Which model answers. scripted: answers written in advance in scriptedAnswers, for offline tests and fixture runs; it makes no network call. Provider backends are chosen in C7."
+          "enum": ["scripted", "http", "cli"],
+          "description": "Which model backend answers. scripted: offline answers in scriptedAnswers. http: any chat completions HTTP endpoint. cli: any local subprocess CLI speaking stream-json, json or text."
         },
         "scriptedAnswers": {
           "type": "string",
           "minLength": 1
+        },
+        "model": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128
+        },
+        "endpoint": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 512,
+          "description": "Chat completions URL for backend http."
+        },
+        "apiKeyEnv": {
+          "type": "string",
+          "pattern": "^[A-Z][A-Z0-9_]{0,63}$",
+          "description": "Environment variable holding the bearer token for backend http."
+        },
+        "command": {
+          "type": "array",
+          "minItems": 1,
+          "maxItems": 32,
+          "items": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 512
+          },
+          "description": "Command argv prefix for backend cli."
+        },
+        "outputFormat": {
+          "enum": ["stream-json", "json", "text"],
+          "description": "How backend cli formats stdout."
+        },
+        "modelFlag": {
+          "type": ["string", "null"],
+          "maxLength": 64
+        },
+        "schemaFlag": {
+          "type": ["string", "null"],
+          "maxLength": 64
+        },
+        "promptFlag": {
+          "type": ["string", "null"],
+          "maxLength": 64
+        },
+        "maxCalls": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 10000
+        },
+        "timeoutSeconds": {
+          "type": "number",
+          "minimum": 1,
+          "maximum": 600
+        },
+        "synchronous": {
+          "type": "boolean",
+          "description": "Wait for the deliberation reply on the same turn instead of running asynchronously on a background thread. Intended for fast-tick fixture benchmarks; defaults to false."
         },
         "habits": {
           "enum": ["off", "record_only", "active"],
@@ -264,7 +321,7 @@
         "decisionTimeoutMs": {
           "type": "integer",
           "minimum": 100,
-          "maximum": 60000
+          "maximum": 300000
         }
       }
     }

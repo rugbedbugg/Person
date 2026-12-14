@@ -34,7 +34,19 @@ export interface RuntimeRunOptions extends HarnessOptions {
    */
   deliberation?: {
     mode: "off" | "record_only" | "active";
+    backend?: "scripted" | "http" | "cli";
     answers?: unknown[];
+    model?: string;
+    endpoint?: string;
+    apiKeyEnv?: string;
+    command?: string[];
+    outputFormat?: "stream-json" | "json" | "text";
+    modelFlag?: string | null;
+    schemaFlag?: string | null;
+    promptFlag?: string | null;
+    maxCalls?: number;
+    timeoutSeconds?: number;
+    synchronous?: boolean;
     /** ADR 0022: habit learning, off, record_only (C4) or active (C5). */
     habits?: "off" | "record_only" | "active";
     /** ADR 0023: affective arbitration. */
@@ -74,29 +86,64 @@ export async function runEpisode<W extends Embodiment = FixtureWorld>(
       mode: options.learningMode ?? "off",
       evidenceDirectory,
     },
-    cognition: { ...config.cognition, command: options.cognitionCommand },
+    cognition: {
+      ...config.cognition,
+      command: options.cognitionCommand,
+      ...(options.deliberation?.synchronous
+        ? {
+            decisionTimeoutMs: Math.max(
+              config.cognition.decisionTimeoutMs,
+              Math.round((options.deliberation.timeoutSeconds ?? 120) * 1000) +
+                15000,
+            ),
+          }
+        : {}),
+    },
     ...(options.death ? { lifecycle: { death: options.death } } : {}),
   };
   let cognitionCommand = options.cognitionCommand;
   if (options.deliberation) {
-    const answers = path.join(outputDirectory, "deliberation-answers.json");
-    writeFileSync(answers, JSON.stringify(options.deliberation.answers ?? []));
+    const backend = options.deliberation.backend ?? "scripted";
+    const deliberationBlock: Record<string, unknown> = {
+      mode: options.deliberation.mode,
+      backend,
+      ...(options.deliberation.habits
+        ? { habits: options.deliberation.habits }
+        : {}),
+      ...(options.deliberation.affectArbitration
+        ? { affectArbitration: options.deliberation.affectArbitration }
+        : {}),
+    };
+    if (backend === "scripted") {
+      const answers = path.join(outputDirectory, "deliberation-answers.json");
+      writeFileSync(
+        answers,
+        JSON.stringify(options.deliberation.answers ?? []),
+      );
+      deliberationBlock["scriptedAnswers"] = answers;
+    } else {
+      for (const [key, value] of Object.entries({
+        model: options.deliberation.model,
+        endpoint: options.deliberation.endpoint,
+        apiKeyEnv: options.deliberation.apiKeyEnv,
+        command: options.deliberation.command,
+        outputFormat: options.deliberation.outputFormat,
+        modelFlag: options.deliberation.modelFlag,
+        schemaFlag: options.deliberation.schemaFlag,
+        promptFlag: options.deliberation.promptFlag,
+        maxCalls: options.deliberation.maxCalls,
+        timeoutSeconds: options.deliberation.timeoutSeconds,
+        synchronous: options.deliberation.synchronous,
+      })) {
+        if (value !== undefined) deliberationBlock[key] = value;
+      }
+    }
     const file = path.join(outputDirectory, "cognition-config.json");
     writeFileSync(
       file,
       JSON.stringify({
         ...runtimeConfig,
-        deliberation: {
-          mode: options.deliberation.mode,
-          backend: "scripted",
-          scriptedAnswers: answers,
-          ...(options.deliberation.habits
-            ? { habits: options.deliberation.habits }
-            : {}),
-          ...(options.deliberation.affectArbitration
-            ? { affectArbitration: options.deliberation.affectArbitration }
-            : {}),
-        },
+        deliberation: deliberationBlock,
       }),
     );
     cognitionCommand = [...options.cognitionCommand, "--config", file];

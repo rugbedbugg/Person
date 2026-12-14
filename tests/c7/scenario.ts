@@ -15,7 +15,7 @@ import path from "node:path";
 import type { FixtureWorld } from "#fixture-world";
 import { REPOSITORY, temporaryDirectory } from "../support/harness.ts";
 import { journal, type Event } from "../support/quiet-grove.ts";
-import { runEpisode } from "../support/runtime.ts";
+import { runEpisode, type RuntimeRunOptions } from "../support/runtime.ts";
 
 export const PERSON = "test-person-000";
 export const COGNITION = ["uv", "run", "person-cognition"];
@@ -88,10 +88,15 @@ export function prelude(spec: ProviderInputSpec["prelude"]): string {
   return root;
 }
 
-/** One run of a scenario with the given scripted answers. */
+export type DeliberationBackendConfig = Omit<
+  NonNullable<RuntimeRunOptions["deliberation"]>,
+  "mode" | "habits" | "affectArbitration"
+>;
+
+/** One run of a scenario with scripted answers or an explicit backend config. */
 export async function run(
   scenario: Scenario,
-  answers: unknown[],
+  answersOrBackend: unknown[] | DeliberationBackendConfig,
 ): Promise<Outcome & { evidenceDirectory: string; outputDirectory: string }> {
   const spec = scenario.provider;
   const evidenceDirectory = temporaryDirectory("person-c7-");
@@ -105,6 +110,11 @@ export async function run(
     JSON.stringify(spec.ledger),
   );
   const world = spec.world();
+  const backendConfig: DeliberationBackendConfig = Array.isArray(
+    answersOrBackend,
+  )
+    ? { backend: "scripted", answers: answersOrBackend }
+    : answersOrBackend;
   await runEpisode({
     worldObject: world,
     cognitionCommand: COGNITION,
@@ -117,7 +127,7 @@ export async function run(
     maxTicks: spec.maxTicks,
     deliberation: {
       mode: "active",
-      answers,
+      ...backendConfig,
       habits: spec.habits,
       affectArbitration: spec.affectArbitration,
     },

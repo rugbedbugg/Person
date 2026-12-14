@@ -49,11 +49,13 @@ Answer with one JSON object and nothing else, of this form:
   "confidence": a number from 0 to 1
 }
 
-Rules: cite at least one premise for the assessment and for each strategy;
-support every expected fact with a belief, a capability declaring that
-effect, or a premise; name no skill to run and no order to run anything in;
-write text without digits, positions or commands; at most 3 strategies,
-4 uncertainties and 3 evidence requests; text under 280 characters.
+Rules: cite 1 to 8 premises for the assessment and for each strategy, at most
+8 premises per uncertainty, and at most 4 desired, expected, support or
+capability_refs entries per strategy; support every expected fact with a
+belief, a capability declaring that effect, or a premise; name no skill to run
+and no order to run anything in; write text without digits, slashes, positions
+or commands; at most 3 strategies, 4 uncertainties and 3 evidence requests; text
+under 280 characters.
 """
 
 DIRECTIONS: tuple[str, ...] = ("increase", "decrease", "achieve", "avoid")

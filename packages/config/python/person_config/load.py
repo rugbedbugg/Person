@@ -116,9 +116,20 @@ class CognitionSettings:
     embodiment_kind: str | None = None
     #: ADR 0020/0021: off (default), record_only or active. Cognition's alone.
     deliberation_mode: str = "off"
-    #: Which model answers; only `scripted` exists before C7 chooses one.
+    #: Which model backend answers (`scripted`, `http` or `cli`).
     deliberation_backend: str | None = None
     deliberation_script: Path | None = None
+    deliberation_model: str | None = None
+    deliberation_endpoint: str | None = None
+    deliberation_api_key_env: str | None = None
+    deliberation_command: tuple[str, ...] = ()
+    deliberation_output_format: str = "stream-json"
+    deliberation_model_flag: str | None = "--model"
+    deliberation_schema_flag: str | None = "--json-schema"
+    deliberation_prompt_flag: str | None = None
+    deliberation_max_calls: int = 50
+    deliberation_timeout_s: float = 120.0
+    deliberation_synchronous: bool = False
     #: ADR 0022: off (default) or record_only.
     deliberation_habits: str = "off"
     #: ADR 0023: affective metareasoning, off, record_only or active.
@@ -174,6 +185,7 @@ def load_cognition_settings(filename: str | Path) -> CognitionSettings:
     output_directory = (base / runtime["outputDirectory"]).resolve()
     evidence = learning.get("evidenceDirectory")
     evidence_directory = (base / evidence).resolve() if evidence else output_directory / "evidence"
+    deliberation = document.get("deliberation", {})
     return CognitionSettings(
         person_id=document["personId"],
         world_id=document["worldId"],
@@ -192,15 +204,24 @@ def load_cognition_settings(filename: str | Path) -> CognitionSettings:
             str(document["environment"]["kind"]) if document["configVersion"] >= 3 else None
         ),
         embodiment_kind=str(runtime["embodiment"]) if document["configVersion"] >= 3 else None,
-        deliberation_mode=document.get("deliberation", {}).get("mode", "off"),
-        deliberation_backend=document.get("deliberation", {}).get("backend"),
-        deliberation_habits=document.get("deliberation", {}).get("habits", "off"),
-        deliberation_affect_arbitration=document.get("deliberation", {}).get(
-            "affectArbitration", "off"
-        ),
+        deliberation_mode=deliberation.get("mode", "off"),
+        deliberation_backend=deliberation.get("backend"),
+        deliberation_model=deliberation.get("model"),
+        deliberation_endpoint=deliberation.get("endpoint"),
+        deliberation_api_key_env=deliberation.get("apiKeyEnv"),
+        deliberation_command=tuple(deliberation.get("command", ())),
+        deliberation_output_format=deliberation.get("outputFormat", "stream-json"),
+        deliberation_model_flag=deliberation.get("modelFlag", "--model"),
+        deliberation_schema_flag=deliberation.get("schemaFlag", "--json-schema"),
+        deliberation_prompt_flag=deliberation.get("promptFlag"),
+        deliberation_max_calls=int(deliberation.get("maxCalls", 50)),
+        deliberation_timeout_s=float(deliberation.get("timeoutSeconds", 120.0)),
+        deliberation_synchronous=bool(deliberation.get("synchronous", False)),
+        deliberation_habits=deliberation.get("habits", "off"),
+        deliberation_affect_arbitration=deliberation.get("affectArbitration", "off"),
         deliberation_script=(
-            (base / document["deliberation"]["scriptedAnswers"]).resolve()
-            if document.get("deliberation", {}).get("scriptedAnswers")
+            (base / deliberation["scriptedAnswers"]).resolve()
+            if deliberation.get("scriptedAnswers")
             else None
         ),
     )

@@ -91,7 +91,7 @@ from .deliberation import (
     Retrieval,
     build_context,
 )
-from .deliberation.arbiter import Arbiter
+from .deliberation.arbiter import Arbiter, immediate_runner
 from .deliberation.habits import HabitTracker
 from .deliberation.metareasoning import (
     ArbitrationRecord,
@@ -102,6 +102,7 @@ from .deliberation.metareasoning import (
 )
 from .deliberation.model import TemplateModel
 from .deliberation.proposal import DIRECTIONS as DELIBERATION_DIRECTIONS
+from .deliberation.providers import CallBudget, CliModel, OpenAICompatibleModel
 from .effect_learning import (
     EffectBeliefs,
     Trial,
@@ -234,6 +235,8 @@ class CognitionLoop:
         #: journal; and what C3 holds between decisions.
         self.arbitration = ArbitrationRecord()
         self.arbiter = Arbiter(record=self.arbitration)
+        if settings and settings.deliberation_synchronous:
+            self.arbiter.runner = immediate_runner
         #: The last observation Person perceived, as perception (ADR 0026):
         #: what it knew at a death, and what a deliberation is shown.
         self._last_percepts: PerceptualState[Any] | None = None
@@ -292,6 +295,31 @@ class CognitionLoop:
             if settings.deliberation_script is None:
                 raise ConfigError("deliberation backend 'scripted' needs scriptedAnswers")
             self.cognitive_model = TemplateModel.from_file(settings.deliberation_script)
+        elif settings and settings.deliberation_backend == "http":
+            if not settings.deliberation_endpoint or not settings.deliberation_model:
+                raise ConfigError("deliberation backend 'http' needs endpoint and model")
+            self.cognitive_model = OpenAICompatibleModel(
+                model=settings.deliberation_model,
+                endpoint=settings.deliberation_endpoint,
+                api_key_env=settings.deliberation_api_key_env,
+                budget=CallBudget(settings.deliberation_max_calls),
+                quarantine=settings.output_directory / "deliberation-quarantine",
+                timeout_s=settings.deliberation_timeout_s,
+            )
+        elif settings and settings.deliberation_backend == "cli":
+            if not settings.deliberation_command or not settings.deliberation_model:
+                raise ConfigError("deliberation backend 'cli' needs command and model")
+            self.cognitive_model = CliModel(
+                model=settings.deliberation_model,
+                command=settings.deliberation_command,
+                output_format=settings.deliberation_output_format,
+                model_flag=settings.deliberation_model_flag,
+                schema_flag=settings.deliberation_schema_flag,
+                prompt_flag=settings.deliberation_prompt_flag,
+                budget=CallBudget(settings.deliberation_max_calls),
+                quarantine=settings.output_directory / "deliberation-quarantine",
+                timeout_s=settings.deliberation_timeout_s,
+            )
         self.deliberation_audit: Path | None = (
             settings.output_directory / "deliberation-audit" if settings else None
         )

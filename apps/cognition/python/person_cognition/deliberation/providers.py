@@ -14,8 +14,12 @@ from __future__ import annotations
 import json
 import os
 import re
+import shutil
 import subprocess
+import tempfile
 import time
+import urllib.error
+import urllib.request
 from abc import ABC, abstractmethod
 from collections.abc import Sequence
 from dataclasses import dataclass, field
@@ -649,4 +653,348 @@ class CodexAppServerModel(CodexModel):
             opaque_harness=True,
             input_tokens=tokens[0],
             output_tokens=tokens[1],
+        )
+
+
+def _strip_json_fence(text: str) -> str:
+    stripped = text.strip()
+    if stripped.startswith("```"):
+        lines = stripped.splitlines()
+        if len(lines) >= 2 and lines[-1].strip() == "```":
+            return "\n".join(lines[1:-1]).strip()
+    return stripped
+
+
+class OpenAICompatibleModel(Backend):
+    """Any OpenAI-compatible chat completions endpoint (local or remote).
+
+    Speaks plain HTTP with zero tool definitions so the model receives only
+    the deliberation instruction and bounded context.
+    """
+
+    provider = "http"
+
+    def __init__(
+        self,
+        *,
+        model: str,
+        endpoint: str,
+        budget: CallBudget,
+        quarantine: Path,
+        api_key_env: str | None = None,
+        timeout_s: float = 120.0,
+    ) -> None:
+        super().__init__(
+            model=model,
+            budget=budget,
+            quarantine=quarantine,
+            timeout_s=timeout_s,
+        )
+        self.endpoint = endpoint
+        self.api_key_env = api_key_env
+
+    def provider_name(self) -> str:
+        return self.provider
+
+    def _post(self, payload: dict[str, Any], headers: dict[str, str]) -> tuple[int, str]:
+        request = urllib.request.Request(
+            self.endpoint,
+            data=json.dumps(payload).encode("utf-8"),
+            headers=headers,
+            method="POST",
+        )
+        try:
+            with urllib.request.urlopen(request, timeout=self.timeout_s) as response:
+                return int(response.status), response.read().decode("utf-8", errors="replace")
+        except urllib.error.HTTPError as error:
+            body = error.read().decode("utf-8", errors="replace") if error.fp else str(error)
+            return int(error.code), body
+
+    def _call(self, instruction: str, context: str) -> ModelResponse:
+        version = "openai-compatible-http-v1"
+        started = time.monotonic()
+        headers = {
+            "Content-Type": "application/json",
+            "Accept": "application/json",
+        }
+        if self.api_key_env:
+            token = os.environ.get(self.api_key_env)
+            if not token:
+                return self._unavailable("authentication", started, version)
+            headers["Authorization"] = f"Bearer {token}"
+
+        base_payload: dict[str, Any] = {
+            "model": self.model,
+            "messages": [
+                {"role": "system", "content": instruction},
+                {"role": "user", "content": context},
+            ],
+            "temperature": 0,
+        }
+        structured_payload: dict[str, Any] = {
+            **base_payload,
+            "response_format": {
+                "type": "json_schema",
+                "json_schema": {
+                    "name": "person_deliberation_proposal",
+                    "strict": True,
+                    "schema": PROPOSAL_JSON_SCHEMA,
+                },
+            },
+        }
+        try:
+            code, raw = self._post(structured_payload, headers)
+            if code == 400 and "response_format" in raw.lower():
+                code, raw = self._post(base_payload, headers)
+        except TimeoutError:
+            return self._unavailable("timeout", started, version)
+        except urllib.error.URLError as error:
+            if isinstance(error.reason, TimeoutError):
+                return self._unavailable("timeout", started, version)
+            return self._unavailable("backend", started, version)
+
+        if code in (401, 403):
+            return self._unavailable("authentication", started, version)
+        if code == 429:
+            return self._unavailable("quota", started, version)
+        if code < 200 or code >= 300:
+            return self._unavailable(self._classify(raw), started, version)
+
+        try:
+            body = json.loads(raw)
+        except ValueError:
+            return self._unavailable("backend", started, version)
+        choices = body.get("choices")
+        if not isinstance(choices, list) or not choices:
+            return self._unavailable("backend", started, version)
+        message = choices[0].get("message") if isinstance(choices[0], dict) else None
+        if not isinstance(message, dict):
+            return self._unavailable("backend", started, version)
+        if message.get("tool_calls") or message.get("function_call"):
+            self._sterility_failure("tool_used", raw)
+        content = message.get("content")
+        if not isinstance(content, str):
+            return self._unavailable("backend", started, version)
+
+        usage = body.get("usage") or {}
+        spent_in = int(usage.get("prompt_tokens") or usage.get("input_tokens") or 0)
+        spent_out = int(usage.get("completion_tokens") or usage.get("output_tokens") or 0)
+        self.budget.input_tokens += spent_in
+        self.budget.output_tokens += spent_out
+        self.budget.completed += 1
+        return ModelResponse(
+            status="answered",
+            provider=self.provider,
+            model=self.model,
+            backend_version=version,
+            latency_ms=int((time.monotonic() - started) * 1000),
+            text=_strip_json_fence(content),
+            harness="openai_compatible_http",
+            provider_owned_harness=False,
+            opaque_harness=False,
+            input_tokens=spent_in,
+            output_tokens=spent_out,
+        )
+
+
+#: Allowed step types in generic stream-json CLI output. Any other step type
+#: indicates a tool or external action was executed.
+CLI_SAFE_STEP_TYPES = frozenset({"user_input", "agent_response", "finish"})
+CLI_STRUCTURAL_TOOLS = frozenset({"StructuredOutput"})
+
+
+class CliModel(Backend):
+    """Generic subprocess CLI backend running in a fresh empty directory.
+
+    Vendor-neutral: command argv, flags and output format come from
+    configuration. Stream output is inspected for tool execution; any tool
+    call triggers a sterility failure and disables the backend.
+    """
+
+    provider = "cli"
+
+    def __init__(
+        self,
+        *,
+        model: str,
+        command: Sequence[str],
+        budget: CallBudget,
+        quarantine: Path,
+        output_format: str = "stream-json",
+        model_flag: str | None = "--model",
+        schema_flag: str | None = "--json-schema",
+        prompt_flag: str | None = None,
+        timeout_s: float = 120.0,
+    ) -> None:
+        super().__init__(
+            model=model,
+            budget=budget,
+            quarantine=quarantine,
+            timeout_s=timeout_s,
+        )
+        if not command:
+            raise ValueError("CliModel requires a non-empty command")
+        self.command = tuple(command)
+        self.output_format = output_format
+        self.model_flag = model_flag
+        self.schema_flag = schema_flag
+        self.prompt_flag = prompt_flag
+
+    def provider_name(self) -> str:
+        return self.provider
+
+    def build_argv(self, prompt: str) -> list[str]:
+        argv = list(self.command)
+        if self.model_flag:
+            argv += [self.model_flag, self.model]
+        if self.schema_flag:
+            argv += [self.schema_flag, canonical_json(PROPOSAL_JSON_SCHEMA)]
+        if self.prompt_flag:
+            argv += [self.prompt_flag, prompt]
+        return argv
+
+    def _run_subprocess(
+        self, argv: Sequence[str], *, cwd: Path, stdin: str | None
+    ) -> subprocess.CompletedProcess[str]:
+        return subprocess.run(
+            list(argv),
+            input=stdin,
+            capture_output=True,
+            text=True,
+            cwd=str(cwd),
+            timeout=self.timeout_s,
+            check=False,
+        )
+
+    def _parse_stream_json(
+        self, stdout: str, stderr: str, started: float, version: str
+    ) -> ModelResponse:
+        events = _events(stdout)
+        result_obj: dict[str, Any] | None = None
+        for event in events:
+            if event.get("event") == "step_update":
+                update = event.get("step_update")
+                if isinstance(update, dict):
+                    step_type = str(update.get("step_type", ""))
+                    if step_type and step_type not in CLI_SAFE_STEP_TYPES:
+                        self._sterility_failure(f"tool_used_{step_type}", stdout)
+            if event.get("type") == "assistant":
+                for part in event.get("message", {}).get("content", []):
+                    if (
+                        isinstance(part, dict)
+                        and part.get("type") == "tool_use"
+                        and part.get("name") not in CLI_STRUCTURAL_TOOLS
+                    ):
+                        self._sterility_failure("tool_used", stdout)
+            if event.get("event") == "result" and isinstance(event.get("result"), dict):
+                result_obj = event["result"]
+            elif event.get("type") == "result":
+                result_obj = event
+
+        if result_obj is None:
+            return self._unavailable(self._classify(stderr + stdout), started, version)
+        if result_obj.get("is_error") or (
+            "status" in result_obj and str(result_obj.get("status")).upper() != "SUCCESS"
+        ):
+            return self._unavailable(self._classify(stderr + stdout), started, version)
+
+        usage = result_obj.get("usage") or {}
+        spent_in = sum(
+            int(usage.get(key) or 0)
+            for key in (
+                "input_tokens",
+                "prompt_tokens",
+                "cache_read_input_tokens",
+                "cache_creation_input_tokens",
+            )
+        )
+        spent_out = int(usage.get("output_tokens") or usage.get("completion_tokens") or 0)
+        self.budget.input_tokens += spent_in
+        self.budget.output_tokens += spent_out
+        structured = result_obj.get("structured_output")
+        if structured is not None:
+            text = canonical_json(structured)
+        else:
+            raw_text = result_obj.get("response", result_obj.get("result", ""))
+            text = _strip_json_fence(str(raw_text))
+        self.budget.completed += 1
+        return ModelResponse(
+            status="answered",
+            provider=self.provider,
+            model=self.model,
+            backend_version=version,
+            latency_ms=int((time.monotonic() - started) * 1000),
+            text=text,
+            harness="cli",
+            provider_owned_harness=True,
+            opaque_harness=True,
+            input_tokens=spent_in,
+            output_tokens=spent_out,
+        )
+
+    def _call(self, instruction: str, context: str) -> ModelResponse:
+        binary = Path(self.command[0]).name
+        version = f"cli:{binary}:{self.output_format}"
+        started = time.monotonic()
+        prompt = f"{instruction}\n\n{context}"
+        argv = self.build_argv(prompt)
+        stdin_text = None if self.prompt_flag else prompt
+        workdir = Path(tempfile.mkdtemp(prefix="person-cli-work-"))
+        try:
+            done = self._run_subprocess(argv, cwd=workdir, stdin=stdin_text)
+        except subprocess.TimeoutExpired:
+            return self._unavailable("timeout", started, version)
+        except OSError:
+            return self._unavailable("backend", started, version)
+        finally:
+            shutil.rmtree(workdir, ignore_errors=True)
+
+        if self.output_format == "stream-json":
+            return self._parse_stream_json(done.stdout, done.stderr, started, version)
+        if done.returncode != 0:
+            return self._unavailable(self._classify(done.stderr + done.stdout), started, version)
+        if self.output_format == "json":
+            try:
+                parsed = json.loads(done.stdout)
+            except ValueError:
+                return self._unavailable("backend", started, version)
+            if isinstance(parsed, dict) and parsed.get("structured_output") is not None:
+                text = canonical_json(parsed["structured_output"])
+            elif isinstance(parsed, dict) and isinstance(
+                parsed.get("response", parsed.get("result")), str
+            ):
+                text = _strip_json_fence(str(parsed.get("response", parsed.get("result"))))
+            else:
+                text = canonical_json(parsed)
+            usage = parsed.get("usage") if isinstance(parsed, dict) else {}
+            spent_in = int((usage or {}).get("input_tokens") or 0)
+            spent_out = int((usage or {}).get("output_tokens") or 0)
+            self.budget.input_tokens += spent_in
+            self.budget.output_tokens += spent_out
+            self.budget.completed += 1
+            return ModelResponse(
+                status="answered",
+                provider=self.provider,
+                model=self.model,
+                backend_version=version,
+                latency_ms=int((time.monotonic() - started) * 1000),
+                text=text,
+                harness="cli",
+                provider_owned_harness=True,
+                opaque_harness=True,
+                input_tokens=spent_in,
+                output_tokens=spent_out,
+            )
+
+        self.budget.completed += 1
+        return ModelResponse(
+            status="answered",
+            provider=self.provider,
+            model=self.model,
+            backend_version=version,
+            latency_ms=int((time.monotonic() - started) * 1000),
+            text=_strip_json_fence(done.stdout),
+            harness="cli",
+            provider_owned_harness=True,
+            opaque_harness=True,
         )

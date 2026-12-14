@@ -25,6 +25,7 @@ from .model import (
     sha256_text,
 )
 from .proposal import INSTRUCTION_TEMPLATE, PROPOSAL_SCHEMA, Verdict, gate
+from .providers import CallBudget, CliModel, OpenAICompatibleModel
 
 __all__ = [
     "CAPS",
@@ -34,12 +35,15 @@ __all__ = [
     "PROPOSAL_SCHEMA",
     "REASONS",
     "UNAVAILABLE_REASONS",
+    "CallBudget",
     "Capability",
+    "CliModel",
     "Retrieval",
     "CognitiveModel",
     "DeliberationContext",
     "Deliberator",
     "ModelResponse",
+    "OpenAICompatibleModel",
     "ProviderDegraded",
     "Outcome",
     "ScriptedModel",

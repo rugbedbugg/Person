@@ -46,8 +46,19 @@ export interface CoreConfig {
   /** ADR 0020: read by cognition only; the runtime ignores it. */
   deliberation?: {
     mode?: "off" | "record_only" | "active";
-    backend?: "scripted";
+    backend?: "scripted" | "http" | "cli";
     scriptedAnswers?: string;
+    model?: string;
+    endpoint?: string;
+    apiKeyEnv?: string;
+    command?: string[];
+    outputFormat?: "stream-json" | "json" | "text";
+    modelFlag?: string | null;
+    schemaFlag?: string | null;
+    promptFlag?: string | null;
+    maxCalls?: number;
+    timeoutSeconds?: number;
+    synchronous?: boolean;
     habits?: "off" | "record_only" | "active";
     affectArbitration?: "off" | "record_only" | "active";
   };
