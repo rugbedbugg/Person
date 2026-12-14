@@ -40,6 +40,10 @@ Separated Person's core from Minecraft (`environments/minecraft/`). Added `packa
 
 Untracked historical evidence dumps, superseded regression snapshots, duplicate benchmark scripts and legacy markdown bloat from git history. Verified unattended headless Minecraft 1.16.1 server startup and Mineflayer bot control on Nix.
 
+### 2026-12-14: C7 deliberation evaluation suite (`8/8` C7B scenarios)
+
+Completed and integrated the C7B cognitive-backend evaluation suite (`RF-1` to `RF-3`, `NVP-1` to `NVP-3`, `ER-1`, `ADV-1`) with hazard fleeing, sealed-shelter doorway recovery and single-table crafting fixes. All 8 scenarios pass solvability preflight (negative System-1 failure and grounded oracle resolution). **TESTED IN FIXTURE**.
+
 ## Open Frontiers
 
 - 21 of 24 skills remain unvalidated live in Minecraft.
