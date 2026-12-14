@@ -1308,13 +1308,41 @@ export class MineflayerEmbodiment extends EventEmitter implements Embodiment {
       );
     if (view.distance > 4)
       throw new EmbodimentError("out_of_reach", "Target is out of reach");
+    const weaponRank = (name: string): number => {
+      if (name === "netherite_sword") return 10;
+      if (name === "diamond_sword") return 9;
+      if (name === "iron_sword") return 8;
+      if (name === "stone_sword") return 7;
+      if (name === "wooden_sword" || name === "golden_sword") return 6;
+      if (name.endsWith("_axe")) return 5;
+      return 0;
+    };
     const weapon = bot.inventory
       .items()
-      .find(
-        (item: { name: string }) =>
-          item.name.endsWith("_sword") || item.name.endsWith("_axe"),
+      .filter((item: { name: string }) => weaponRank(item.name) > 0)
+      .sort(
+        (a: { name: string }, b: { name: string }) =>
+          weaponRank(b.name) - weaponRank(a.name),
+      )[0];
+    if (weapon && bot.heldItem?.name !== weapon.name) {
+      await bot.equip(weapon, "hand");
+      // Switching held item resets the 1.9+ attack cooldown bar; wait for it to
+      // refill before the first strike so the weapon deals full damage.
+      await delay(650);
+    }
+    if (typeof bot.lookAt === "function" && entity.position) {
+      const aimY =
+        entity.position.y +
+        ((entity as { height?: number }).height ?? 1.2) * 0.6;
+      await bot.lookAt(
+        vec({
+          x: entity.position.x,
+          y: aimY,
+          z: entity.position.z,
+        }),
+        true,
       );
-    if (weapon) await bot.equip(weapon, "hand");
+    }
     await bot.attack(entity);
     await delay(650);
   }

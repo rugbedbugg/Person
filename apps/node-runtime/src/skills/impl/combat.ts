@@ -4,7 +4,6 @@ import {
   type SkillImplementation,
 } from "../execution.ts";
 import { isRawFood, tally } from "../materials.ts";
-import { approach } from "../navigate.ts";
 import { survey } from "../survey.ts";
 import type { EntityView } from "../../embodiment/types.ts";
 import { distance, type Position } from "#minecraft";
@@ -40,6 +39,35 @@ function permittedTargets(
 }
 
 /**
+ * Close distance to a moving entity using entity-range navigation rather than
+ * exact-tile block approach.
+ */
+async function closeIn(
+  context: SkillContext,
+  entityId: number,
+  desiredRange: number,
+  maxAttempts: number,
+): Promise<EntityView | null> {
+  for (let attempt = 0; attempt < maxAttempts; attempt++) {
+    context.checkpoint();
+    const live = context
+      .snapshot()
+      .entities.find((entity) => entity.entityId === entityId);
+    if (!live) return null;
+    if (distance(context.snapshot().position, live.position) <= desiredRange)
+      return live;
+    if (!context.permissions.mayEnter(live.position).allowed) return null;
+    await context.embodiment.moveTo(live.position, { range: 2, maxTicks: 80 });
+  }
+  context.checkpoint();
+  return (
+    context
+      .snapshot()
+      .entities.find((entity) => entity.entityId === entityId) ?? null
+  );
+}
+
+/**
  * Search for a permitted target and close into engagement range without
  * dealing damage.
  */
@@ -59,11 +87,7 @@ export const hunt: SkillImplementation = async (context) => {
   for (const target of candidates) {
     context.checkpoint();
     try {
-      await approach(context, target.position);
-      context.checkpoint();
-      const live = context
-        .snapshot()
-        .entities.find((entity) => entity.entityId === target.entityId);
+      const live = await closeIn(context, target.entityId, 3.5, 5);
       if (!live) {
         refused.add(target.entityId);
         continue;
@@ -78,12 +102,18 @@ export const hunt: SkillImplementation = async (context) => {
           "INVALIDATED",
           verdict.reason,
         );
+      const finalDistance = distance(
+        context.snapshot().position,
+        live.position,
+      );
+      if (finalDistance > 4) {
+        refused.add(target.entityId);
+        continue;
+      }
       context.effect("target_in_range");
       context.note("position_reached", {
         target: live.name,
-        distance: Number(
-          distance(context.snapshot().position, live.position).toFixed(2),
-        ),
+        distance: Number(finalDistance.toFixed(2)),
       });
       return;
     } catch (error) {
@@ -128,11 +158,7 @@ export const attack: SkillImplementation = async (context) => {
     const target = candidates[0];
     if (!target) break;
     try {
-      await approach(context, target.position);
-      context.checkpoint();
-      const live = context
-        .snapshot()
-        .entities.find((entity) => entity.entityId === target.entityId);
+      const live = await closeIn(context, target.entityId, 2.8, 4);
       if (!live) {
         refused.add(target.entityId);
         continue;
@@ -148,17 +174,25 @@ export const attack: SkillImplementation = async (context) => {
           verdict.reason,
         );
       let lastSeen: Position = { ...live.position };
-      for (let swing = 0; swing < 12; swing++) {
+      for (let swing = 0; swing < 24; swing++) {
         context.checkpoint();
         const current = context
           .snapshot()
           .entities.find((e) => e.entityId === target.entityId);
         if (!current) break;
         lastSeen = { ...current.position };
-        if (distance(context.snapshot().position, current.position) > 3) {
+        const gap = distance(context.snapshot().position, current.position);
+        if (gap > 2.8) {
+          if (current.hostile && !current.ranged && gap <= 5.0) {
+            // Let a charging melee hostile close into reach rather than
+            // stalling inside pathfinder while taking hits.
+            await context.embodiment.waitTicks(4);
+            continue;
+          }
+          if (!context.permissions.mayEnter(current.position).allowed) break;
           await context.embodiment.moveTo(current.position, {
             range: 2,
-            maxTicks: 80,
+            maxTicks: 60,
           });
           context.checkpoint();
           const chased = context
@@ -167,7 +201,14 @@ export const attack: SkillImplementation = async (context) => {
           if (!chased) break;
           lastSeen = { ...chased.position };
         }
-        await context.embodiment.attack(target.entityId);
+        try {
+          await context.embodiment.attack(target.entityId);
+        } catch (attackError) {
+          const reason = (attackError as { reason?: string }).reason;
+          if (reason === "out_of_reach") continue;
+          if (reason === "no_target") break;
+          throw attackError;
+        }
       }
       if (
         context.snapshot().entities.some((e) => e.entityId === target.entityId)
