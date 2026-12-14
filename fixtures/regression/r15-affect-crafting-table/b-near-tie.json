@@ -7,8 +7,8 @@
     "maxExperiencedTicks": 6000,
     "maxDecisions": 5000
   },
-  "recordedAt": "fix/hostile-line-of-attack (ADR 0016), 2026-09-30; identical content to r15-affect-corrected",
-  "note": "FIXTURE-REALISM R1.5 semantics: the current regression baseline. Recorded after ADR 0016: hostiles cannot step into solid blocks or attack without a clear line. B and C are identical to ../r15-affect-corrected/; D diverges at decision 40 (tick 4014), after the first physics event at tick 4009, with everything before identical. The bridge is pinned by tests/integration/r15-reference.test.ts.",
+  "recordedAt": "cognition/c7-backend-evaluation, 2026-10-06; crafting re-plans once the table stands",
+  "note": "CRAFTING-TABLE R1.5 semantics: the current regression baseline. The same 79 decisions, skills and outcomes as ../r15-affect-fixture-realism/; craft_chest (decision 55) no longer crafts a second table, so decisions from 56 on come 8 ticks earlier. Affect record 118 differs beyond its tick (8 fewer ticks of decay), priority 56 by its affect bias. The bridge is pinned by tests/integration/r15-reference.test.ts.",
   "trace": [
     {
       "tick": 0,
@@ -714,7 +714,7 @@
       "status": "SUCCESS"
     },
     {
-      "tick": 4060,
+      "tick": 4052,
       "goalId": "goal_secure_food",
       "goalType": "SECURE_FOOD",
       "routineId": "r_d61e839da7d4054c",
@@ -725,10 +725,38 @@
       "status": "SUCCESS"
     },
     {
-      "tick": 4066,
+      "tick": 4058,
       "goalId": "goal_secure_food",
       "goalType": "SECURE_FOOD",
       "routineId": "r_d61e839da7d4054c",
+      "requestedSkill": "withdraw_owned_storage",
+      "requestedParameters": {
+        "amount": 4,
+        "category": "food"
+      },
+      "validation": "ACCEPT",
+      "executedSkill": "withdraw_owned_storage",
+      "status": "FAILED"
+    },
+    {
+      "tick": 4062,
+      "goalId": "goal_secure_food",
+      "goalType": "SECURE_FOOD",
+      "routineId": "r_f193d5b300cadb94",
+      "requestedSkill": "withdraw_owned_storage",
+      "requestedParameters": {
+        "amount": 4,
+        "category": "food"
+      },
+      "validation": "ACCEPT",
+      "executedSkill": "withdraw_owned_storage",
+      "status": "FAILED"
+    },
+    {
+      "tick": 4066,
+      "goalId": "goal_secure_food",
+      "goalType": "SECURE_FOOD",
+      "routineId": "r_f193d5b300cadb94",
       "requestedSkill": "withdraw_owned_storage",
       "requestedParameters": {
         "amount": 4,
@@ -740,34 +768,6 @@
     },
     {
       "tick": 4070,
-      "goalId": "goal_secure_food",
-      "goalType": "SECURE_FOOD",
-      "routineId": "r_f193d5b300cadb94",
-      "requestedSkill": "withdraw_owned_storage",
-      "requestedParameters": {
-        "amount": 4,
-        "category": "food"
-      },
-      "validation": "ACCEPT",
-      "executedSkill": "withdraw_owned_storage",
-      "status": "FAILED"
-    },
-    {
-      "tick": 4074,
-      "goalId": "goal_secure_food",
-      "goalType": "SECURE_FOOD",
-      "routineId": "r_f193d5b300cadb94",
-      "requestedSkill": "withdraw_owned_storage",
-      "requestedParameters": {
-        "amount": 4,
-        "category": "food"
-      },
-      "validation": "ACCEPT",
-      "executedSkill": "withdraw_owned_storage",
-      "status": "FAILED"
-    },
-    {
-      "tick": 4078,
       "goalId": "goal_secure_shelter",
       "goalType": "SECURE_SHELTER",
       "routineId": "r_33fa6ab1022940be",
@@ -778,7 +778,7 @@
       "status": "SUCCESS"
     },
     {
-      "tick": 4126,
+      "tick": 4118,
       "goalId": "goal_maintain_reserves",
       "goalType": "MAINTAIN_RESERVES",
       "routineId": "r_b4ea0c59f3659a0d",
@@ -789,6 +789,58 @@
       },
       "validation": "ACCEPT",
       "executedSkill": "deposit_owned_storage",
+      "status": "SUCCESS"
+    },
+    {
+      "tick": 4128,
+      "goalId": "goal_project_2",
+      "goalType": "SECURE_FOOD",
+      "routineId": "r_seek_evidence",
+      "requestedSkill": "look",
+      "requestedParameters": {
+        "direction": "left"
+      },
+      "validation": "ACCEPT",
+      "executedSkill": "look",
+      "status": "SUCCESS"
+    },
+    {
+      "tick": 4130,
+      "goalId": "goal_project_2",
+      "goalType": "SECURE_FOOD",
+      "routineId": "r_seek_evidence",
+      "requestedSkill": "look",
+      "requestedParameters": {
+        "direction": "left"
+      },
+      "validation": "ACCEPT",
+      "executedSkill": "look",
+      "status": "SUCCESS"
+    },
+    {
+      "tick": 4132,
+      "goalId": "goal_project_2",
+      "goalType": "SECURE_FOOD",
+      "routineId": "r_seek_evidence",
+      "requestedSkill": "look",
+      "requestedParameters": {
+        "direction": "left"
+      },
+      "validation": "ACCEPT",
+      "executedSkill": "look",
+      "status": "SUCCESS"
+    },
+    {
+      "tick": 4134,
+      "goalId": "goal_project_2",
+      "goalType": "SECURE_FOOD",
+      "routineId": "r_seek_evidence",
+      "requestedSkill": "look",
+      "requestedParameters": {
+        "direction": "left"
+      },
+      "validation": "ACCEPT",
+      "executedSkill": "look",
       "status": "SUCCESS"
     },
     {
@@ -847,58 +899,6 @@
       "tick": 4144,
       "goalId": "goal_project_2",
       "goalType": "SECURE_FOOD",
-      "routineId": "r_seek_evidence",
-      "requestedSkill": "look",
-      "requestedParameters": {
-        "direction": "left"
-      },
-      "validation": "ACCEPT",
-      "executedSkill": "look",
-      "status": "SUCCESS"
-    },
-    {
-      "tick": 4146,
-      "goalId": "goal_project_2",
-      "goalType": "SECURE_FOOD",
-      "routineId": "r_seek_evidence",
-      "requestedSkill": "look",
-      "requestedParameters": {
-        "direction": "left"
-      },
-      "validation": "ACCEPT",
-      "executedSkill": "look",
-      "status": "SUCCESS"
-    },
-    {
-      "tick": 4148,
-      "goalId": "goal_project_2",
-      "goalType": "SECURE_FOOD",
-      "routineId": "r_seek_evidence",
-      "requestedSkill": "look",
-      "requestedParameters": {
-        "direction": "left"
-      },
-      "validation": "ACCEPT",
-      "executedSkill": "look",
-      "status": "SUCCESS"
-    },
-    {
-      "tick": 4150,
-      "goalId": "goal_project_2",
-      "goalType": "SECURE_FOOD",
-      "routineId": "r_seek_evidence",
-      "requestedSkill": "look",
-      "requestedParameters": {
-        "direction": "left"
-      },
-      "validation": "ACCEPT",
-      "executedSkill": "look",
-      "status": "SUCCESS"
-    },
-    {
-      "tick": 4152,
-      "goalId": "goal_project_2",
-      "goalType": "SECURE_FOOD",
       "routineId": "r_idle_wait",
       "requestedSkill": "wait_safely",
       "requestedParameters": {
@@ -909,7 +909,7 @@
       "status": "SUCCESS"
     },
     {
-      "tick": 4752,
+      "tick": 4744,
       "goalId": "goal_maintain_reserves",
       "goalType": "MAINTAIN_RESERVES",
       "routineId": "r_b4ea0c59f3659a0d",
@@ -923,7 +923,7 @@
       "status": "FAILED"
     },
     {
-      "tick": 4752,
+      "tick": 4744,
       "goalId": "goal_project_2",
       "goalType": "SECURE_FOOD",
       "routineId": "r_seek_evidence",
@@ -936,7 +936,7 @@
       "status": "SUCCESS"
     },
     {
-      "tick": 4754,
+      "tick": 4746,
       "goalId": "goal_project_2",
       "goalType": "SECURE_FOOD",
       "routineId": "r_seek_evidence",
@@ -949,7 +949,7 @@
       "status": "SUCCESS"
     },
     {
-      "tick": 4756,
+      "tick": 4748,
       "goalId": "goal_project_2",
       "goalType": "SECURE_FOOD",
       "routineId": "r_idle_wait",
@@ -962,7 +962,7 @@
       "status": "SUCCESS"
     },
     {
-      "tick": 5356,
+      "tick": 5348,
       "goalId": "goal_maintain_reserves",
       "goalType": "MAINTAIN_RESERVES",
       "routineId": "r_b4ea0c59f3659a0d",
@@ -976,7 +976,7 @@
       "status": "FAILED"
     },
     {
-      "tick": 5356,
+      "tick": 5348,
       "goalId": "goal_maintain_reserves",
       "goalType": "MAINTAIN_RESERVES",
       "routineId": "r_b4ea0c59f3659a0d",
@@ -990,7 +990,7 @@
       "status": "FAILED"
     },
     {
-      "tick": 5356,
+      "tick": 5348,
       "goalId": "goal_maintain_reserves",
       "goalType": "MAINTAIN_RESERVES",
       "routineId": "r_idle_wait",
@@ -1003,7 +1003,7 @@
       "status": "SUCCESS"
     },
     {
-      "tick": 5956,
+      "tick": 5948,
       "goalId": "goal_maintain_reserves",
       "goalType": "MAINTAIN_RESERVES",
       "routineId": "r_idle_wait",
@@ -3619,21 +3619,21 @@
         "success": 1
       },
       "before": {
-        "valence": 0.9965,
+        "valence": 0.9975,
         "unease": 0,
-        "control": 0.9983
+        "control": 0.9987
       },
       "delta": {
-        "valence": 0.0035,
+        "valence": 0.0025,
         "unease": 0,
-        "control": 0.0017
+        "control": 0.0013
       },
       "after": {
         "valence": 1,
         "unease": 0,
         "control": 1
       },
-      "experienced_tick": 4060
+      "experienced_tick": 4052
     },
     {
       "trigger": "goal_complete_establish_storage",
@@ -3655,7 +3655,7 @@
         "unease": 0,
         "control": 1
       },
-      "experienced_tick": 4066
+      "experienced_tick": 4058
     },
     {
       "trigger": "goal_complete_secure_shelter",
@@ -3677,7 +3677,7 @@
         "unease": 0,
         "control": 1
       },
-      "experienced_tick": 4066
+      "experienced_tick": 4058
     },
     {
       "trigger": "project_progressed_improve_home",
@@ -3699,7 +3699,7 @@
         "unease": 0,
         "control": 1
       },
-      "experienced_tick": 4066
+      "experienced_tick": 4058
     },
     {
       "trigger": "action_failed",
@@ -3721,7 +3721,7 @@
         "unease": 0,
         "control": 0.92
       },
-      "experienced_tick": 4066
+      "experienced_tick": 4058
     },
     {
       "trigger": "action_failed",
@@ -3743,7 +3743,7 @@
         "unease": 0,
         "control": 0.8398
       },
-      "experienced_tick": 4070
+      "experienced_tick": 4062
     },
     {
       "trigger": "action_failed",
@@ -3765,7 +3765,7 @@
         "unease": 0,
         "control": 0.7596
       },
-      "experienced_tick": 4074
+      "experienced_tick": 4066
     },
     {
       "trigger": "goal_blocked_secure_food",
@@ -3787,7 +3787,7 @@
         "unease": 0,
         "control": 0.7094
       },
-      "experienced_tick": 4078
+      "experienced_tick": 4070
     },
     {
       "trigger": "action_succeeded",
@@ -3809,7 +3809,7 @@
         "unease": 0,
         "control": 0.7594
       },
-      "experienced_tick": 4078
+      "experienced_tick": 4070
     },
     {
       "trigger": "goal_complete_secure_shelter",
@@ -3831,7 +3831,7 @@
         "unease": 0,
         "control": 0.8073
       },
-      "experienced_tick": 4126
+      "experienced_tick": 4118
     },
     {
       "trigger": "goal_complete_secure_shelter",
@@ -3853,7 +3853,7 @@
         "unease": 0,
         "control": 0.8573
       },
-      "experienced_tick": 4126
+      "experienced_tick": 4118
     },
     {
       "trigger": "project_completed_improve_home",
@@ -3875,7 +3875,7 @@
         "unease": 0,
         "control": 0.9073
       },
-      "experienced_tick": 4126
+      "experienced_tick": 4118
     },
     {
       "trigger": "action_succeeded",
@@ -3897,7 +3897,7 @@
         "unease": 0,
         "control": 0.9573
       },
-      "experienced_tick": 4126
+      "experienced_tick": 4118
     },
     {
       "trigger": "search_unfound",
@@ -3919,7 +3919,7 @@
         "unease": 0,
         "control": 0.9559
       },
-      "experienced_tick": 4152
+      "experienced_tick": 4144
     },
     {
       "trigger": "goal_blocked_secure_food",
@@ -3941,7 +3941,7 @@
         "unease": 0,
         "control": 0.8733
       },
-      "experienced_tick": 4752
+      "experienced_tick": 4744
     },
     {
       "trigger": "action_failed",
@@ -3963,7 +3963,7 @@
         "unease": 0,
         "control": 0.7933
       },
-      "experienced_tick": 4752
+      "experienced_tick": 4744
     },
     {
       "trigger": "search_unfound",
@@ -3985,7 +3985,7 @@
         "unease": 0,
         "control": 0.7931
       },
-      "experienced_tick": 4756
+      "experienced_tick": 4748
     },
     {
       "trigger": "goal_blocked_secure_food",
@@ -4007,7 +4007,7 @@
         "unease": 0,
         "control": 0.7161
       },
-      "experienced_tick": 5356
+      "experienced_tick": 5348
     },
     {
       "trigger": "project_abandoned_secure_food_supply",
@@ -4029,7 +4029,7 @@
         "unease": 0,
         "control": 0.6361
       },
-      "experienced_tick": 5356
+      "experienced_tick": 5348
     },
     {
       "trigger": "action_failed",
@@ -4051,7 +4051,7 @@
         "unease": 0,
         "control": 0.5561
       },
-      "experienced_tick": 5356
+      "experienced_tick": 5348
     },
     {
       "trigger": "action_failed",
@@ -4073,7 +4073,7 @@
         "unease": 0,
         "control": 0.4761
       },
-      "experienced_tick": 5356
+      "experienced_tick": 5348
     },
     {
       "trigger": "goal_blocked_maintain_reserves",
@@ -4095,7 +4095,7 @@
         "unease": 0,
         "control": 0.4261
       },
-      "experienced_tick": 5356
+      "experienced_tick": 5348
     }
   ],
   "priorities": [
@@ -4438,8 +4438,8 @@
     {
       "goal_id": "goal_secure_food",
       "base_priority": 500,
-      "affect_bias": 24.935,
-      "priority": 524.935
+      "affect_bias": 24.953,
+      "priority": 524.953
     },
     {
       "goal_id": "goal_secure_food",

@@ -7,8 +7,8 @@
     "maxExperiencedTicks": 6000,
     "maxDecisions": 5000
   },
-  "recordedAt": "fix/hostile-line-of-attack (ADR 0016), 2026-09-30; identical content to r15-affect-corrected",
-  "note": "FIXTURE-REALISM R1.5 semantics: the current regression baseline. Recorded after ADR 0016: hostiles cannot step into solid blocks or attack without a clear line. B and C are identical to ../r15-affect-corrected/; D diverges at decision 40 (tick 4014), after the first physics event at tick 4009, with everything before identical. The bridge is pinned by tests/integration/r15-reference.test.ts.",
+  "recordedAt": "cognition/c7-backend-evaluation, 2026-10-06; crafting re-plans once the table stands",
+  "note": "CRAFTING-TABLE R1.5 semantics: the current regression baseline. ../r15-affect-fixture-realism/ minus its decision 58, a craft_chest that FAILED on the duplicate table, with its action_failed appraisal (record 30) and one ESTABLISH_STORAGE selection: 68 decisions instead of 69. The bridge is pinned by tests/integration/r15-reference.test.ts.",
   "trace": [
     {
       "tick": 0,
@@ -774,24 +774,13 @@
       "requestedParameters": {},
       "validation": "ACCEPT",
       "executedSkill": "craft_chest",
-      "status": "FAILED"
-    },
-    {
-      "tick": 4964,
-      "goalId": "goal_establish_storage",
-      "goalType": "ESTABLISH_STORAGE",
-      "routineId": "r_6d9cbf8e0752d44d",
-      "requestedSkill": "craft_chest",
-      "requestedParameters": {},
-      "validation": "ACCEPT",
-      "executedSkill": "craft_chest",
       "status": "SUCCESS"
     },
     {
-      "tick": 5004,
+      "tick": 4988,
       "goalId": "goal_establish_storage",
       "goalType": "ESTABLISH_STORAGE",
-      "routineId": "r_6d9cbf8e0752d44d",
+      "routineId": "r_2b5a9b51e79473b7",
       "requestedSkill": "return_home",
       "requestedParameters": {
         "max_distance": 128
@@ -801,7 +790,7 @@
       "status": "SUCCESS"
     },
     {
-      "tick": 5028,
+      "tick": 5012,
       "goalId": "goal_establish_storage",
       "goalType": "ESTABLISH_STORAGE",
       "routineId": "r_d105c3cf2914d45b",
@@ -814,7 +803,7 @@
       "status": "SUCCESS"
     },
     {
-      "tick": 5028,
+      "tick": 5012,
       "goalId": "goal_establish_storage",
       "goalType": "ESTABLISH_STORAGE",
       "routineId": "r_d105c3cf2914d45b",
@@ -825,7 +814,7 @@
       "status": "SUCCESS"
     },
     {
-      "tick": 5034,
+      "tick": 5018,
       "goalId": "goal_maintain_reserves",
       "goalType": "MAINTAIN_RESERVES",
       "routineId": "r_b4ea0c59f3659a0d",
@@ -839,7 +828,7 @@
       "status": "SUCCESS"
     },
     {
-      "tick": 5044,
+      "tick": 5028,
       "goalId": "goal_maintain_reserves",
       "goalType": "MAINTAIN_RESERVES",
       "routineId": "r_b4ea0c59f3659a0d",
@@ -853,7 +842,7 @@
       "status": "FAILED"
     },
     {
-      "tick": 5044,
+      "tick": 5028,
       "goalId": "goal_maintain_reserves",
       "goalType": "MAINTAIN_RESERVES",
       "routineId": "r_b4ea0c59f3659a0d",
@@ -867,7 +856,7 @@
       "status": "FAILED"
     },
     {
-      "tick": 5044,
+      "tick": 5028,
       "goalId": "goal_maintain_reserves",
       "goalType": "MAINTAIN_RESERVES",
       "routineId": "r_b4ea0c59f3659a0d",
@@ -881,7 +870,7 @@
       "status": "FAILED"
     },
     {
-      "tick": 5044,
+      "tick": 5028,
       "goalId": "goal_maintain_reserves",
       "goalType": "MAINTAIN_RESERVES",
       "routineId": "r_idle_wait",
@@ -894,7 +883,7 @@
       "status": "SUCCESS"
     },
     {
-      "tick": 5644,
+      "tick": 5628,
       "goalId": "goal_maintain_reserves",
       "goalType": "MAINTAIN_RESERVES",
       "routineId": "r_idle_wait",
@@ -1569,9 +1558,9 @@
       "experienced_tick": 4806
     },
     {
-      "trigger": "action_failed",
+      "trigger": "action_succeeded",
       "components": {
-        "success": -1
+        "success": 1
       },
       "before": {
         "valence": -0.3406,
@@ -1579,14 +1568,14 @@
         "control": 0.0503
       },
       "delta": {
-        "valence": -0.08,
+        "valence": 0.05,
         "unease": 0,
-        "control": -0.08
+        "control": 0.05
       },
       "after": {
-        "valence": -0.4206,
+        "valence": -0.2906,
         "unease": 0,
-        "control": -0.0297
+        "control": 0.1003
       },
       "experienced_tick": 4950
     },
@@ -1596,9 +1585,9 @@
         "success": 1
       },
       "before": {
-        "valence": -0.4199,
+        "valence": -0.2893,
         "unease": 0,
-        "control": -0.0297
+        "control": 0.1001
       },
       "delta": {
         "valence": 0.05,
@@ -1606,11 +1595,11 @@
         "control": 0.05
       },
       "after": {
-        "valence": -0.3699,
+        "valence": -0.2393,
         "unease": 0,
-        "control": 0.0203
+        "control": 0.1501
       },
-      "experienced_tick": 4964
+      "experienced_tick": 4988
     },
     {
       "trigger": "action_succeeded",
@@ -1618,9 +1607,9 @@
         "success": 1
       },
       "before": {
-        "valence": -0.3682,
+        "valence": -0.2386,
         "unease": 0,
-        "control": 0.0203
+        "control": 0.1499
       },
       "delta": {
         "valence": 0.05,
@@ -1628,11 +1617,11 @@
         "control": 0.05
       },
       "after": {
-        "valence": -0.3182,
+        "valence": -0.1886,
         "unease": 0,
-        "control": 0.0703
+        "control": 0.1999
       },
-      "experienced_tick": 5004
+      "experienced_tick": 5012
     },
     {
       "trigger": "action_succeeded",
@@ -1640,9 +1629,9 @@
         "success": 1
       },
       "before": {
-        "valence": -0.3173,
+        "valence": -0.1886,
         "unease": 0,
-        "control": 0.0702
+        "control": 0.1999
       },
       "delta": {
         "valence": 0.05,
@@ -1650,33 +1639,11 @@
         "control": 0.05
       },
       "after": {
-        "valence": -0.2673,
+        "valence": -0.1386,
         "unease": 0,
-        "control": 0.1202
+        "control": 0.2499
       },
-      "experienced_tick": 5028
-    },
-    {
-      "trigger": "action_succeeded",
-      "components": {
-        "success": 1
-      },
-      "before": {
-        "valence": -0.2673,
-        "unease": 0,
-        "control": 0.1202
-      },
-      "delta": {
-        "valence": 0.05,
-        "unease": 0,
-        "control": 0.05
-      },
-      "after": {
-        "valence": -0.2173,
-        "unease": 0,
-        "control": 0.1702
-      },
-      "experienced_tick": 5028
+      "experienced_tick": 5012
     },
     {
       "trigger": "goal_complete_establish_storage",
@@ -1684,9 +1651,9 @@
         "goal_congruence": 1
       },
       "before": {
-        "valence": -0.2171,
+        "valence": -0.1385,
         "unease": 0,
-        "control": 0.1701
+        "control": 0.2498
       },
       "delta": {
         "valence": 0.1,
@@ -1694,11 +1661,11 @@
         "control": 0.05
       },
       "after": {
-        "valence": -0.1171,
+        "valence": -0.0385,
         "unease": 0,
-        "control": 0.2201
+        "control": 0.2998
       },
-      "experienced_tick": 5034
+      "experienced_tick": 5018
     },
     {
       "trigger": "action_succeeded",
@@ -1706,9 +1673,9 @@
         "success": 1
       },
       "before": {
-        "valence": -0.1171,
+        "valence": -0.0385,
         "unease": 0,
-        "control": 0.2201
+        "control": 0.2998
       },
       "delta": {
         "valence": 0.05,
@@ -1716,11 +1683,11 @@
         "control": 0.05
       },
       "after": {
-        "valence": -0.0671,
+        "valence": 0.0115,
         "unease": 0,
-        "control": 0.2701
+        "control": 0.3498
       },
-      "experienced_tick": 5034
+      "experienced_tick": 5018
     },
     {
       "trigger": "action_failed",
@@ -1728,9 +1695,9 @@
         "success": -1
       },
       "before": {
-        "valence": -0.067,
+        "valence": 0.0115,
         "unease": 0,
-        "control": 0.2699
+        "control": 0.3496
       },
       "delta": {
         "valence": -0.08,
@@ -1738,11 +1705,11 @@
         "control": -0.08
       },
       "after": {
-        "valence": -0.147,
+        "valence": -0.0685,
         "unease": 0,
-        "control": 0.1899
+        "control": 0.2696
       },
-      "experienced_tick": 5044
+      "experienced_tick": 5028
     },
     {
       "trigger": "action_failed",
@@ -1750,9 +1717,9 @@
         "success": -1
       },
       "before": {
-        "valence": -0.147,
+        "valence": -0.0685,
         "unease": 0,
-        "control": 0.1899
+        "control": 0.2696
       },
       "delta": {
         "valence": -0.08,
@@ -1760,11 +1727,11 @@
         "control": -0.08
       },
       "after": {
-        "valence": -0.227,
+        "valence": -0.1485,
         "unease": 0,
-        "control": 0.1099
+        "control": 0.1896
       },
-      "experienced_tick": 5044
+      "experienced_tick": 5028
     },
     {
       "trigger": "action_failed",
@@ -1772,9 +1739,9 @@
         "success": -1
       },
       "before": {
-        "valence": -0.227,
+        "valence": -0.1485,
         "unease": 0,
-        "control": 0.1099
+        "control": 0.1896
       },
       "delta": {
         "valence": -0.08,
@@ -1782,11 +1749,11 @@
         "control": -0.08
       },
       "after": {
-        "valence": -0.307,
+        "valence": -0.2285,
         "unease": 0,
-        "control": 0.0299
+        "control": 0.1096
       },
-      "experienced_tick": 5044
+      "experienced_tick": 5028
     },
     {
       "trigger": "goal_blocked_maintain_reserves",
@@ -1794,9 +1761,9 @@
         "goal_congruence": -1
       },
       "before": {
-        "valence": -0.307,
+        "valence": -0.2285,
         "unease": 0,
-        "control": 0.0299
+        "control": 0.1096
       },
       "delta": {
         "valence": -0.1,
@@ -1804,11 +1771,11 @@
         "control": -0.05
       },
       "after": {
-        "valence": -0.407,
+        "valence": -0.3285,
         "unease": 0,
-        "control": -0.0201
+        "control": 0.0596
       },
-      "experienced_tick": 5044
+      "experienced_tick": 5028
     }
   ],
   "priorities": [
@@ -2169,50 +2136,44 @@
     {
       "goal_id": "goal_establish_storage",
       "base_priority": 220,
-      "affect_bias": 0.371,
-      "priority": 220.371
+      "affect_bias": -1.251,
+      "priority": 218.749
     },
     {
       "goal_id": "goal_establish_storage",
       "base_priority": 220,
-      "affect_bias": -0.254,
-      "priority": 219.746
+      "affect_bias": -1.874,
+      "priority": 218.126
     },
     {
       "goal_id": "goal_establish_storage",
       "base_priority": 220,
-      "affect_bias": -0.877,
-      "priority": 219.123
-    },
-    {
-      "goal_id": "goal_establish_storage",
-      "base_priority": 220,
-      "affect_bias": -1.502,
-      "priority": 218.498
+      "affect_bias": -2.499,
+      "priority": 217.501
     },
     {
       "goal_id": "goal_maintain_reserves",
       "base_priority": 180,
-      "affect_bias": -2.126,
-      "priority": 177.874
+      "affect_bias": -3.123,
+      "priority": 176.877
     },
     {
       "goal_id": "goal_maintain_reserves",
       "base_priority": 180,
-      "affect_bias": -3.374,
-      "priority": 176.626
+      "affect_bias": -4.37,
+      "priority": 175.63
     },
     {
       "goal_id": "goal_maintain_reserves",
       "base_priority": 180,
-      "affect_bias": -2.374,
-      "priority": 177.626
+      "affect_bias": -3.37,
+      "priority": 176.63
     },
     {
       "goal_id": "goal_maintain_reserves",
       "base_priority": 180,
-      "affect_bias": -1.374,
-      "priority": 178.626
+      "affect_bias": -2.37,
+      "priority": 177.63
     },
     {
       "goal_id": "goal_maintain_reserves",

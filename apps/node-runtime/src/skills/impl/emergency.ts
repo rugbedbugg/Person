@@ -8,6 +8,7 @@ import {
 import { isBuildingMaterial } from "../materials.ts";
 import { travelTo } from "../navigate.ts";
 import {
+  atShelterEntrance,
   openShelterEntrance,
   sealShelterEntrance,
   shelterIsSealed,
@@ -33,6 +34,14 @@ const hostileClearance = (
   if (hostiles.length === 0) return Number.POSITIVE_INFINITY;
   return Math.min(
     ...hostiles.map((entity) => distance(position, entity.position)),
+  );
+};
+
+const hazardClearance = (context: SkillContext, position: Position): number => {
+  const hazards = context.snapshot().hazards;
+  if (hazards.length === 0) return Number.POSITIVE_INFINITY;
+  return Math.min(
+    ...hazards.map((hazard) => distance(position, hazard.position)),
   );
 };
 
@@ -84,10 +93,23 @@ export const flee: SkillImplementation = async (context) => {
       context.note("vitals_delta", { defended_against: contact.name });
     }
 
+    // Standing in lava or fire with no hostile about, the hazard is what to
+    // get away from: hostile clearance is the same everywhere then, so no hop
+    // could ever improve it.
+    const hazardOnly = hostiles.length === 0 && standingHazard(context);
+    const clearanceAt = (position: Position): number =>
+      hazardOnly
+        ? hazardClearance(context, position)
+        : hostileClearance(context, position);
+    const sources = hazardOnly
+      ? snapshot.hazards
+          .map((hazard) => hazard.position)
+          .filter((position) => distance(snapshot.position, position) <= 4)
+      : hostiles.map((hostile) => hostile.position);
     const away = { x: 0, z: 0 };
-    for (const hostile of hostiles) {
-      away.x += snapshot.position.x - hostile.position.x;
-      away.z += snapshot.position.z - hostile.position.z;
+    for (const source of sources) {
+      away.x += snapshot.position.x - source.x;
+      away.z += snapshot.position.z - source.z;
     }
     const magnitude = Math.hypot(away.x, away.z) || 1;
     const preferred: [number, number] = [
@@ -108,11 +130,7 @@ export const flee: SkillImplementation = async (context) => {
           z: Math.round(snapshot.position.z + dz * radius),
         };
         if (!context.permissions.mayEnter(target).allowed) continue;
-        if (
-          hostileClearance(context, target) <=
-          hostileClearance(context, snapshot.position)
-        )
-          continue;
+        if (clearanceAt(target) <= clearanceAt(snapshot.position)) continue;
         try {
           await context.embodiment.moveTo(target, { range: 1, maxTicks: 200 });
           moved = true;
@@ -265,8 +283,10 @@ export const returnHome: SkillImplementation = async (context) => {
   try {
     await travelTo(context, home, sealed ? 2 : 1);
   } catch (error) {
-    // A sealed shelter is a closed door, not an unreachable destination.
-    if (!sealed) throw error;
+    // A sealed shelter is a closed door, not an unreachable destination, but
+    // only to a Person standing at that door: from anywhere else the route
+    // itself failed, and that failure is the outcome.
+    if (!sealed || !atShelterEntrance(context, home)) throw error;
     const opened = await openShelterEntrance(context, home);
     if (!opened) throw error;
     await travelTo(context, home, 0);

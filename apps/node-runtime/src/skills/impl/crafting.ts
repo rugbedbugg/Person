@@ -44,6 +44,14 @@ function placementSite(
   return candidates[0] ?? null;
 }
 
+/** Whether Person's recorded crafting table is still there and its own. */
+function ownedTableStands(context: SkillContext): boolean {
+  const recorded = context.ledger.craftingTablePosition;
+  if (!recorded) return false;
+  const block = context.embodiment.blockAt(recorded);
+  return block?.kind === "crafting_table" && block.ownedByPerson === true;
+}
+
 /** Ensures an owned crafting table exists and returns its position. */
 async function ensureCraftingTable(context: SkillContext): Promise<Position> {
   const recorded = context.ledger.craftingTablePosition;
@@ -92,20 +100,30 @@ async function craftAll(
   let crafted = 0;
   for (const [item, quantity] of requests) {
     context.checkpoint();
-    let steps;
-    try {
-      steps = planCraft(item, quantity, context.snapshot().inventory);
-    } catch (error) {
-      if (error instanceof RecipeError)
-        throw new SkillFailure(
-          "missing_materials",
-          "INVALIDATED",
-          error.message,
+    const plan = (tableAvailable: boolean) => {
+      try {
+        return planCraft(
+          item,
+          quantity,
+          context.snapshot().inventory,
+          tableAvailable,
         );
-      throw error;
-    }
+      } catch (error) {
+        if (error instanceof RecipeError)
+          throw new SkillFailure(
+            "missing_materials",
+            "INVALIDATED",
+            error.message,
+          );
+        throw error;
+      }
+    };
+    // Plan in full first, a table included if none stands, so a shortfall is
+    // found before anything is consumed; then plan again once the table stands.
+    let steps = plan(ownedTableStands(context));
     const needsTable = steps.some((step) => step.requiresTable);
     const table = needsTable ? await ensureCraftingTable(context) : null;
+    if (table) steps = plan(true);
     for (const step of steps) {
       context.checkpoint();
       const result = await context.embodiment.craft(

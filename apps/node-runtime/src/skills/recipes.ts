@@ -83,6 +83,7 @@ export function planCraft(
   item: string,
   quantity: number,
   inventory: readonly ItemStack[],
+  tableAvailable = false,
 ): CraftStep[] {
   if (!Number.isInteger(quantity) || quantity < 1 || quantity > 64)
     throw new RecipeError("valid quantity");
@@ -106,7 +107,8 @@ export function planCraft(
     if (missing <= 0) return;
     const recipe = recipes[name];
     if (!recipe) throw new RecipeError(name);
-    if (recipe.requiresTable) ensure("crafting_table", 1, depth + 1);
+    if (recipe.requiresTable && !tableAvailable)
+      ensure("crafting_table", 1, depth + 1);
     const times = Math.ceil(missing / recipe.output);
     for (const [ingredient, per] of Object.entries(recipe.inputs)) {
       ensure(ingredient, per * times, depth + 1);

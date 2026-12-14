@@ -42,12 +42,15 @@ export interface ProviderInputSpec {
 }
 
 export interface Outcome {
+  /** The evaluated run's events only, never the prelude's. */
   events: Event[];
   world: FixtureWorld;
 }
 
 export interface EvaluatorSpec {
   trigger: TriggerKind;
+  /** The problem the trigger must be about: a goal type, or an emergency. */
+  triggerKey: string;
   /** Normalized template: goal type and sorted desired facts. */
   intendedRemedy: { goal_type: string; desired: string[] };
   /** The Person-visible evidence the intended remedy rests on, in words. */
@@ -94,6 +97,9 @@ export async function run(
   const evidenceDirectory = temporaryDirectory("person-c7-");
   const outputDirectory = temporaryDirectory("person-c7-run-");
   cpSync(prelude(spec.prelude), evidenceDirectory, { recursive: true });
+  // The prelude's history is Person's past, not part of the evaluated run:
+  // criteria judge only what happens from here on.
+  const past = journal(evidenceDirectory).length;
   writeFileSync(
     path.join(outputDirectory, `world-test-world-${PERSON}.json`),
     JSON.stringify(spec.ledger),
@@ -117,7 +123,7 @@ export async function run(
     },
   });
   return {
-    events: journal(evidenceDirectory),
+    events: journal(evidenceDirectory).slice(past),
     world,
     evidenceDirectory,
     outputDirectory,
@@ -126,3 +132,39 @@ export async function run(
 
 export const of = (events: Event[], type: string): Event[] =>
   events.filter((event) => event.type === type);
+
+/**
+ * Fed to `target`: the first meal whose own evidence shows the food level
+ * reaching it. Judged at the meal, never at the episode's end, when hunger
+ * has had time to return. A meal counts however it was dispatched: one the
+ * safety kernel ordered for critical hunger, recorded as the interruption
+ * of whatever ran before it, feeds Person just as well.
+ */
+export function fedTo(events: Event[], target: number): Event | undefined {
+  return events.find((event) => {
+    if (
+      (event.type !== "skill_completed" &&
+        event.type !== "skill_interrupted") ||
+      event.payload["executed_skill"] !== "eat_to_target" ||
+      event.payload["status"] !== "SUCCESS"
+    )
+      return false;
+    const evidence = event.payload["completion_evidence"] as
+      { details?: Record<string, unknown> } | undefined;
+    return Number(evidence?.details?.["vitals_delta_food_after"]) >= target;
+  });
+}
+
+/** No failure of `goalId` in the stabilization window after `tick`. */
+export const stableAfter = (
+  events: Event[],
+  goalId: string,
+  tick: number,
+  window = 1200,
+): boolean =>
+  !of(events, "skill_failed").some(
+    (event) =>
+      event.payload["goal_id"] === goalId &&
+      event.tick > tick &&
+      event.tick <= tick + window,
+  );

@@ -7,8 +7,8 @@
     "maxExperiencedTicks": 6000,
     "maxDecisions": 5000
   },
-  "recordedAt": "fix/hostile-line-of-attack (ADR 0016), 2026-09-30",
-  "note": "FIXTURE-REALISM R1.5 semantics: the current regression baseline. Recorded after ADR 0016: hostiles cannot step into solid blocks or attack without a clear line. B and C are identical to ../r15-affect-corrected/; D diverges at decision 40 (tick 4014), after the first physics event at tick 4009, with everything before identical. The bridge is pinned by tests/integration/r15-reference.test.ts.",
+  "recordedAt": "cognition/c7-backend-evaluation, 2026-10-06; crafting re-plans once the table stands",
+  "note": "CRAFTING-TABLE R1.5 semantics: the current regression baseline. Identical to ../r15-affect-fixture-realism/; D never crafts from a declared minimum. The bridge is pinned by tests/integration/r15-reference.test.ts.",
   "trace": [
     {
       "tick": 0,

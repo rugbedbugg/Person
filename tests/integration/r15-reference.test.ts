@@ -30,7 +30,7 @@ interface Reference {
 
 const directory = path.join(
   REPOSITORY,
-  "fixtures/regression/r15-affect-fixture-realism",
+  "fixtures/regression/r15-affect-crafting-table",
 );
 
 for (const name of readdirSync(directory)
