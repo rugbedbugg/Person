@@ -185,6 +185,17 @@
           },
           "description": "Command argv prefix for backend cli."
         },
+        "cleanupCommand": {
+          "type": "array",
+          "minItems": 1,
+          "maxItems": 32,
+          "items": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 512
+          },
+          "description": "Optional argv run after a cli call to delete its ephemeral session. Any {session_id} token is replaced with the captured session or conversation ID."
+        },
         "outputFormat": {
           "enum": ["stream-json", "json", "text"],
           "description": "How backend cli formats stdout."

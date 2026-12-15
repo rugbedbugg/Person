@@ -28,6 +28,7 @@ interface CliArgs {
   endpoint?: string;
   apiKeyEnv?: string;
   command?: string[];
+  cleanupCommand?: string[];
   outputFormat?: "stream-json" | "json" | "text";
   modelFlag?: string | null;
   schemaFlag?: string | null;
@@ -70,6 +71,9 @@ function parseArgs(argv: string[]): CliArgs {
         break;
       case "--command":
         args.command = JSON.parse(next()) as string[];
+        break;
+      case "--cleanup-command":
+        args.cleanupCommand = JSON.parse(next()) as string[];
         break;
       case "--output-format":
         args.outputFormat = next() as "stream-json" | "json" | "text";
@@ -125,6 +129,7 @@ const backendConfig: DeliberationBackendConfig = {
   ...(parsed.endpoint ? { endpoint: parsed.endpoint } : {}),
   ...(parsed.apiKeyEnv ? { apiKeyEnv: parsed.apiKeyEnv } : {}),
   ...(parsed.command ? { command: parsed.command } : {}),
+  ...(parsed.cleanupCommand ? { cleanupCommand: parsed.cleanupCommand } : {}),
   ...(parsed.outputFormat ? { outputFormat: parsed.outputFormat } : {}),
   ...(parsed.modelFlag !== undefined ? { modelFlag: parsed.modelFlag } : {}),
   ...(parsed.schemaFlag !== undefined ? { schemaFlag: parsed.schemaFlag } : {}),

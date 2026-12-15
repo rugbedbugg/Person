@@ -67,6 +67,7 @@ command = [
   "--settings",
   '{"toolPermission":"strict"}',
 ]
+cleanupCommand = ["agy", "conversations", "clean", "--yes", "{session_id}"]
 outputFormat = "stream-json"
 modelFlag = "--model"
 schemaFlag = "--json-schema"

@@ -40,6 +40,7 @@ export interface RuntimeRunOptions extends HarnessOptions {
     endpoint?: string;
     apiKeyEnv?: string;
     command?: string[];
+    cleanupCommand?: string[];
     outputFormat?: "stream-json" | "json" | "text";
     modelFlag?: string | null;
     schemaFlag?: string | null;
@@ -127,6 +128,7 @@ export async function runEpisode<W extends Embodiment = FixtureWorld>(
         endpoint: options.deliberation.endpoint,
         apiKeyEnv: options.deliberation.apiKeyEnv,
         command: options.deliberation.command,
+        cleanupCommand: options.deliberation.cleanupCommand,
         outputFormat: options.deliberation.outputFormat,
         modelFlag: options.deliberation.modelFlag,
         schemaFlag: options.deliberation.schemaFlag,

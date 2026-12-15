@@ -312,6 +312,7 @@ class CognitionLoop:
             self.cognitive_model = CliModel(
                 model=settings.deliberation_model,
                 command=settings.deliberation_command,
+                cleanup_command=settings.deliberation_cleanup_command,
                 output_format=settings.deliberation_output_format,
                 model_flag=settings.deliberation_model_flag,
                 schema_flag=settings.deliberation_schema_flag,

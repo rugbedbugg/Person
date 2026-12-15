@@ -182,6 +182,7 @@ def test_core_schema_deliberation_backends_are_vendor_neutral(tmp_path: Path) ->
             "backend": "cli",
             "model": "test-model",
             "command": ["my-cli", "--output-format", "stream-json"],
+            "cleanupCommand": ["my-cli", "sessions", "delete", "{session_id}"],
             "outputFormat": "stream-json",
             "modelFlag": "--model",
             "schemaFlag": "--json-schema",
@@ -200,6 +201,7 @@ def test_core_schema_deliberation_backends_are_vendor_neutral(tmp_path: Path) ->
         assert loaded.deliberation_backend == block["backend"]
         assert loaded.deliberation_model == block["model"]
         assert loaded.deliberation_synchronous is True
+        assert loaded.deliberation_cleanup_command == tuple(block.get("cleanupCommand", ()))
 
 
 def test_cognition_fails_closed_on_another_environment_or_body() -> None:

@@ -123,6 +123,7 @@ class CognitionSettings:
     deliberation_endpoint: str | None = None
     deliberation_api_key_env: str | None = None
     deliberation_command: tuple[str, ...] = ()
+    deliberation_cleanup_command: tuple[str, ...] = ()
     deliberation_output_format: str = "stream-json"
     deliberation_model_flag: str | None = "--model"
     deliberation_schema_flag: str | None = "--json-schema"
@@ -210,6 +211,7 @@ def load_cognition_settings(filename: str | Path) -> CognitionSettings:
         deliberation_endpoint=deliberation.get("endpoint"),
         deliberation_api_key_env=deliberation.get("apiKeyEnv"),
         deliberation_command=tuple(deliberation.get("command", ())),
+        deliberation_cleanup_command=tuple(deliberation.get("cleanupCommand", ())),
         deliberation_output_format=deliberation.get("outputFormat", "stream-json"),
         deliberation_model_flag=deliberation.get("modelFlag", "--model"),
         deliberation_schema_flag=deliberation.get("schemaFlag", "--json-schema"),

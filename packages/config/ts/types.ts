@@ -52,6 +52,7 @@ export interface CoreConfig {
     endpoint?: string;
     apiKeyEnv?: string;
     command?: string[];
+    cleanupCommand?: string[];
     outputFormat?: "stream-json" | "json" | "text";
     modelFlag?: string | null;
     schemaFlag?: string | null;

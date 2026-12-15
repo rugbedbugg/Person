@@ -650,3 +650,36 @@ def test_cli_backend_fails_sterility_when_tool_step_executes(
         backend.deliberate("I", "C", timeout_s=30)
     assert backend.disabled == "tool_used_tool_call"
     assert list((tmp_path / "quarantine").iterdir())
+
+
+def test_cli_backend_runs_cleanup_command_with_captured_session_id(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    cleaned: list[list[str]] = []
+    backend = CliModel(
+        model="demo-cli-model",
+        command=("mock-cli", "--output-format", "stream-json"),
+        cleanup_command=("mock-cli", "sessions", "delete", "--yes", "{session_id}"),
+        budget=CallBudget(2),
+        quarantine=tmp_path / "quarantine",
+    )
+    stream = lines(
+        {"event": "init", "init": {"conversation_id": "conv-ephemeral-42", "tools": []}},
+        {"event": "step_update", "step_update": {"step_type": "user_input"}},
+        {"event": "step_update", "step_update": {"step_type": "agent_response"}},
+        {"event": "result", "result": {"status": "SUCCESS", "structured_output": ANSWER}},
+    )
+    monkeypatch.setattr(
+        backend,
+        "_run_subprocess",
+        lambda argv, cwd, stdin: subprocess.CompletedProcess(argv, 0, stream, ""),
+    )
+
+    def fake_cleanup_run(argv: list[str], **_kwargs: object) -> subprocess.CompletedProcess[str]:
+        cleaned.append(list(argv))
+        return subprocess.CompletedProcess(argv, 0, "", "")
+
+    monkeypatch.setattr(subprocess, "run", fake_cleanup_run)
+    response = backend.deliberate("I", "C", timeout_s=30)
+    assert response.status == "answered"
+    assert cleaned == [["mock-cli", "sessions", "delete", "--yes", "conv-ephemeral-42"]]

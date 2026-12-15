@@ -820,6 +820,7 @@ class CliModel(Backend):
         command: Sequence[str],
         budget: CallBudget,
         quarantine: Path,
+        cleanup_command: Sequence[str] = (),
         output_format: str = "stream-json",
         model_flag: str | None = "--model",
         schema_flag: str | None = "--json-schema",
@@ -835,6 +836,7 @@ class CliModel(Backend):
         if not command:
             raise ValueError("CliModel requires a non-empty command")
         self.command = tuple(command)
+        self.cleanup_command = tuple(cleanup_command)
         self.output_format = output_format
         self.model_flag = model_flag
         self.schema_flag = schema_flag
@@ -865,6 +867,52 @@ class CliModel(Backend):
             timeout=self.timeout_s,
             check=False,
         )
+
+    @staticmethod
+    def _session_id_from_mapping(mapping: dict[str, Any]) -> str | None:
+        for key in ("session_id", "conversation_id"):
+            value = mapping.get(key)
+            if isinstance(value, str) and value.strip():
+                return value.strip()
+        for nested_key in ("init", "result"):
+            nested = mapping.get(nested_key)
+            if isinstance(nested, dict):
+                for key in ("session_id", "conversation_id"):
+                    value = nested.get(key)
+                    if isinstance(value, str) and value.strip():
+                        return value.strip()
+        return None
+
+    def _extract_session_id(self, stdout: str) -> str | None:
+        if self.output_format == "stream-json":
+            for event in _events(stdout):
+                session_id = self._session_id_from_mapping(event)
+                if session_id:
+                    return session_id
+            return None
+        if self.output_format == "json":
+            try:
+                parsed = json.loads(stdout)
+            except ValueError:
+                return None
+            if isinstance(parsed, dict):
+                return self._session_id_from_mapping(parsed)
+        return None
+
+    def _run_cleanup(self, session_id: str) -> None:
+        if not self.cleanup_command or not session_id:
+            return
+        argv = [arg.replace("{session_id}", session_id) for arg in self.cleanup_command]
+        try:
+            subprocess.run(
+                argv,
+                capture_output=True,
+                text=True,
+                timeout=15.0,
+                check=False,
+            )
+        except (OSError, subprocess.TimeoutExpired):
+            return
 
     def _parse_stream_json(
         self, stdout: str, stderr: str, started: float, version: str
@@ -950,41 +998,54 @@ class CliModel(Backend):
             shutil.rmtree(workdir, ignore_errors=True)
 
         if self.output_format == "stream-json":
-            return self._parse_stream_json(done.stdout, done.stderr, started, version)
+            session_id = self._extract_session_id(done.stdout)
+            try:
+                return self._parse_stream_json(done.stdout, done.stderr, started, version)
+            finally:
+                if session_id:
+                    self._run_cleanup(session_id)
         if done.returncode != 0:
+            session_id = self._extract_session_id(done.stdout)
+            if session_id:
+                self._run_cleanup(session_id)
             return self._unavailable(self._classify(done.stderr + done.stdout), started, version)
         if self.output_format == "json":
+            session_id = self._extract_session_id(done.stdout)
             try:
-                parsed = json.loads(done.stdout)
-            except ValueError:
-                return self._unavailable("backend", started, version)
-            if isinstance(parsed, dict) and parsed.get("structured_output") is not None:
-                text = canonical_json(parsed["structured_output"])
-            elif isinstance(parsed, dict) and isinstance(
-                parsed.get("response", parsed.get("result")), str
-            ):
-                text = _strip_json_fence(str(parsed.get("response", parsed.get("result"))))
-            else:
-                text = canonical_json(parsed)
-            usage = parsed.get("usage") if isinstance(parsed, dict) else {}
-            spent_in = int((usage or {}).get("input_tokens") or 0)
-            spent_out = int((usage or {}).get("output_tokens") or 0)
-            self.budget.input_tokens += spent_in
-            self.budget.output_tokens += spent_out
-            self.budget.completed += 1
-            return ModelResponse(
-                status="answered",
-                provider=self.provider,
-                model=self.model,
-                backend_version=version,
-                latency_ms=int((time.monotonic() - started) * 1000),
-                text=text,
-                harness="cli",
-                provider_owned_harness=True,
-                opaque_harness=True,
-                input_tokens=spent_in,
-                output_tokens=spent_out,
-            )
+                try:
+                    parsed = json.loads(done.stdout)
+                except ValueError:
+                    return self._unavailable("backend", started, version)
+                if isinstance(parsed, dict) and parsed.get("structured_output") is not None:
+                    text = canonical_json(parsed["structured_output"])
+                elif isinstance(parsed, dict) and isinstance(
+                    parsed.get("response", parsed.get("result")), str
+                ):
+                    text = _strip_json_fence(str(parsed.get("response", parsed.get("result"))))
+                else:
+                    text = canonical_json(parsed)
+                usage = parsed.get("usage") if isinstance(parsed, dict) else {}
+                spent_in = int((usage or {}).get("input_tokens") or 0)
+                spent_out = int((usage or {}).get("output_tokens") or 0)
+                self.budget.input_tokens += spent_in
+                self.budget.output_tokens += spent_out
+                self.budget.completed += 1
+                return ModelResponse(
+                    status="answered",
+                    provider=self.provider,
+                    model=self.model,
+                    backend_version=version,
+                    latency_ms=int((time.monotonic() - started) * 1000),
+                    text=text,
+                    harness="cli",
+                    provider_owned_harness=True,
+                    opaque_harness=True,
+                    input_tokens=spent_in,
+                    output_tokens=spent_out,
+                )
+            finally:
+                if session_id:
+                    self._run_cleanup(session_id)
 
         self.budget.completed += 1
         return ModelResponse(
