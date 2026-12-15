@@ -1,0 +1,114 @@
+# Ada (Person-000) configuration for a local Minecraft Java 1.16.1 server.
+# System-2 deliberation uses the vendor-neutral CLI backend configured for
+# gemini-4-hydrogen-medium. Swap `[deliberation]` to any `cli` or `http`
+# backend without changing core cognition.
+
+configVersion = 3
+personId = "person-000"
+worldId = "ada-home-world"
+
+[identity]
+name = "Ada"
+designation = "Person-000"
+
+[environment]
+kind = "minecraft"
+difficulty = "normal"
+
+[lifecycle]
+death = "respawn"
+
+[runtime]
+embodiment = "mineflayer"
+outputDirectory = "../runs/ada"
+rngSeed = 20261215
+maxDecisions = 2000
+maxTicks = 48000
+decisionIntervalMs = 0
+reconnectAttempts = 3
+reconnectIntervalMs = 5000
+
+[learning]
+mode = "off"
+evidenceDirectory = "../runs/ada/evidence"
+snapshotEveryEvents = 25
+explorationBonus = 0.15
+minimumSupport = 3
+
+[server]
+host = "127.0.0.1"
+port = 25565
+version = "1.16.1"
+
+[bot]
+username = "PersonAda"
+auth = "offline"
+
+[authorization]
+worldOwnerApproved = true
+dedicatedIdentity = true
+resourceAreasAreUnowned = true
+naturalDaylightCycle = true
+normalDifficulty = true
+
+[affect]
+mode = "active"
+interoception = "on"
+
+[deliberation]
+mode = "active"
+backend = "cli"
+model = "gemini-4-hydrogen-medium"
+command = [
+  "agy",
+  "--output-format",
+  "stream-json",
+  "--disable-slash-commands",
+  "--settings",
+  '{"toolPermission":"strict"}',
+]
+outputFormat = "stream-json"
+modelFlag = "--model"
+schemaFlag = "--json-schema"
+promptFlag = "-p"
+maxCalls = 50
+timeoutSeconds = 120
+synchronous = false
+habits = "active"
+affectArbitration = "active"
+
+[cognition]
+command = ["uv", "run", "person-cognition"]
+startTimeoutMs = 20000
+decisionTimeoutMs = 5000
+
+[world]
+home = { x = 0, y = 70, z = 0 }
+exploration = { min = { x = -128, y = 0, z = -128 }, max = { x = 128, y = 255, z = 128 } }
+resourceAreas = [{ min = { x = -128, y = 0, z = -128 }, max = { x = 128, y = 255, z = 128 } }]
+protectedAreas = []
+
+[permissions.containers.existing]
+withdraw = true
+deposit = false
+
+[permissions.containers.owned]
+withdraw = true
+deposit = true
+
+[permissions.hunting]
+passiveUnnamedAnimals = true
+namedAnimals = false
+tamedAnimals = false
+
+[permissions.players]
+combat = false
+
+[permissions.villagers]
+harm = false
+
+[permissions.building]
+enabled = true
+
+[permissions.protectedAreas]
+enforcement = "strict"
