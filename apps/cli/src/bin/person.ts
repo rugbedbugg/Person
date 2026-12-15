@@ -11,6 +11,7 @@ import {
   statusCommand,
   validateCommand,
 } from "../commands.ts";
+import { runDashboard } from "../dashboard.ts";
 import { runExperiment, summariseExperiment } from "../experiment.ts";
 import {
   preflight,
@@ -33,6 +34,7 @@ Usage:
   person skill-test --config <file> --skill <id> [--port <n>] [--host <h>] [--json]
                     [--operator-setup]
   person status   --config <file> [--json] [--follow [--interval <ms>]]
+  person dashboard [--config <file>...] [--dir <dir>] [--interval <ms>] [--once] [--no-color]
   person validate <file> [--migrate]
   person inspect  evidence|skills|config|predictions [--config <file>] [--json]
   person compare  <reference-observation.json> <actual-observation.json> [--json]
@@ -95,6 +97,7 @@ export interface ParsedCommand {
     | "inspect"
     | "observe"
     | "status"
+    | "dashboard"
     | "compare"
     | "skill-test"
     | "experiment"
@@ -102,6 +105,10 @@ export interface ParsedCommand {
     | "world-manifest"
     | "help";
   configPath?: string;
+  configPaths: string[];
+  dashboardDirectory?: string;
+  once: boolean;
+  noColor: boolean;
   target?: string;
   learningMode?: "off" | "shadow" | "supervised";
   skillId?: string;
@@ -129,6 +136,9 @@ export class UsageError extends Error {}
 export function parseArguments(argv: string[]): ParsedCommand {
   const parsed: ParsedCommand = {
     command: "help",
+    configPaths: [],
+    once: false,
+    noColor: false,
     json: false,
     migrate: false,
     operatorSetup: false,
@@ -140,6 +150,7 @@ export function parseArguments(argv: string[]): ParsedCommand {
     positional: [],
     found: false,
   };
+  let intervalSpecified = false;
   if (argv.length === 0 || argv[0] === "--help" || argv[0] === "-h")
     return parsed;
   const [command, ...rest] = argv;
@@ -150,6 +161,7 @@ export function parseArguments(argv: string[]): ParsedCommand {
     "inspect",
     "observe",
     "status",
+    "dashboard",
     "compare",
     "skill-test",
     "experiment",
@@ -167,8 +179,23 @@ export function parseArguments(argv: string[]): ParsedCommand {
       const value = rest[++index];
       if (!value || value.startsWith("--"))
         throw new UsageError("--config needs a file path");
-      if (parsed.configPath) throw new UsageError("--config was given twice");
-      parsed.configPath = value;
+      if (parsed.command === "dashboard") {
+        parsed.configPaths.push(value);
+        parsed.configPath ??= value;
+      } else {
+        if (parsed.configPath) throw new UsageError("--config was given twice");
+        parsed.configPath = value;
+        parsed.configPaths.push(value);
+      }
+    } else if (argument === "--dir") {
+      const value = rest[++index];
+      if (!value || value.startsWith("--"))
+        throw new UsageError("--dir needs a directory path");
+      parsed.dashboardDirectory = value;
+    } else if (argument === "--once") {
+      parsed.once = true;
+    } else if (argument === "--no-color") {
+      parsed.noColor = true;
     } else if (argument === "--mode") {
       const value = rest[++index];
       if (value !== "off" && value !== "shadow" && value !== "supervised")
@@ -231,6 +258,7 @@ export function parseArguments(argv: string[]): ParsedCommand {
           "--interval must be between 100 and 60000 milliseconds",
         );
       parsed.intervalMs = value;
+      intervalSpecified = true;
     } else if (argument === "--follow") parsed.follow = true;
     else if (argument === "--operator-intervention")
       parsed.operatorIntervention = {};
@@ -285,6 +313,17 @@ export function parseArguments(argv: string[]): ParsedCommand {
     throw new UsageError("person observe needs --config <file>");
   if (parsed.command === "status" && !parsed.configPath)
     throw new UsageError("person status needs --config <file>");
+  if (parsed.command === "dashboard") {
+    if (parsed.configPaths.length === 0 && !parsed.dashboardDirectory)
+      throw new UsageError(
+        "person dashboard needs at least one --config <file> or --dir <directory>",
+      );
+    if (!intervalSpecified) parsed.intervalMs = 500;
+  } else if (parsed.dashboardDirectory || parsed.once || parsed.noColor) {
+    throw new UsageError(
+      "--dir, --once and --no-color only apply to person dashboard",
+    );
+  }
   if (parsed.follow && parsed.command !== "status")
     throw new UsageError("--follow only applies to person status");
   if (parsed.command === "compare" && positional.length !== 2)
@@ -419,6 +458,17 @@ export async function main(argv: string[]): Promise<number> {
       });
       process.stdout.write(result.output);
       return result.code;
+    }
+    if (parsed.command === "dashboard") {
+      return runDashboard({
+        configPaths: parsed.configPaths,
+        ...(parsed.dashboardDirectory
+          ? { directory: parsed.dashboardDirectory }
+          : {}),
+        intervalMs: parsed.intervalMs,
+        once: parsed.once,
+        color: !parsed.noColor,
+      });
     }
     if (parsed.command === "status") {
       const config = loadMinecraftConfig(parsed.configPath as string);
