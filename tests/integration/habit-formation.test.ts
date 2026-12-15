@@ -248,10 +248,7 @@ test(
           event.payload["goal_id"] === goalId,
       );
       assert.equal(own?.payload["status"], "SUCCESS");
-      assert.equal(
-        own?.payload["routine_name"],
-        "maintain_reserves__wait_safely",
-      );
+      assert.equal(own?.payload["routine_name"], "maintain_reserves__wait");
       const ended = of(events, "deliberation_goal_ended").filter(
         (event) => event.payload["deliberation_id"] === id,
       );
